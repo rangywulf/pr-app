@@ -4,7 +4,15 @@
     error_reporting(E_ALL); // report every kind of error, even small warnings
 
     $filepath = __DIR__ . "/data/applications.txt";
-    $fp = fopen($filepath, "rb");
+    $applications = array();
+    $lines = file($filepath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lines !== false) {
+        foreach ($lines as $line) {
+            $fields = explode("\t", $line);
+            $applications[] = array($fields[0], $fields[1], $fields[2]);
+        }
+    }
+    sort($applications);
 ?>
 
 <!DOCTYPE html>
@@ -23,12 +31,11 @@
         <main>
             <h2>All applications</h2>
             <?php
-                if ($fp) {
-                    while (($row = fgets($fp)) !== false) { //grab the next line; stop at the end
-                        echo "<p>" . htmlspecialchars($row) . "</p>";
-                    };
-                    fclose($fp);
-                };
+                if (count($applications) > 0) {
+                    foreach ($applications as $row) { 
+                        echo "<p>" . htmlspecialchars($row[0]) . " | " . htmlspecialchars($row[1]) . " | " . htmlspecialchars($row[2]) . "</p>";
+                    }           
+                }
             ?>
         </main>
     </body>
