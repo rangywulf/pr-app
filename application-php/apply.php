@@ -1,7 +1,21 @@
 <?php
-    $name = $_POST['name'];
-    $email = $_POST['email'];
-    $instagram = $_POST['instagram'];
+// While building: show every error on the page instead of a blank screen 
+ini_set('display_errors', 1); // print errors in the browser
+error_reporting(E_ALL); // report every kind of error, even small warnings
+
+    $name = preg_replace("/[\t\r\n]+/", " ", $_POST["name"]);
+    $email = preg_replace("/[\t\r\n]+/", " ", $_POST["email"]);
+    $instagram = preg_replace("/[\t\r\n]+/", " ", $_POST["instagram"]);
+    $filepath = __DIR__ . "/data/applications.txt";
+    $line = $name . "\t" . $email . "\t" . $instagram . "\n";
+    $fp = fopen($filepath, "ab");
+
+    if ($fp) {
+        flock($fp, LOCK_EX);
+        fwrite($fp, $line);
+        flock($fp, LOCK_UN);
+        fclose($fp);
+    }
 ?>
 
 <!DOCTYPE html>
