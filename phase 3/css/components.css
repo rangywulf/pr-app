@@ -619,7 +619,7 @@ h3 {
 
 /* Text boxes and dropdowns use the page font with a thin muted border */
 .form-field input,
-.form-field select {
+.form-field select, .form-field textarea {
     font-family: var(--font-body);
     font-size: var(--text-body);
     padding: var(--space-xs);
@@ -653,6 +653,14 @@ h3 {
     margin-right: auto;
 }
 
+/* ==================== FEEDBACK ==================== */
+.feedback-panel {
+    margin-bottom: var(--space-md);
+}
+
+.feedback-panel h2 {
+    margin-top: 0;
+}
 /* ==================== PHONES ==================== */
 @media screen and (max-width: 768px) {
 
