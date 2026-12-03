@@ -574,6 +574,25 @@ h3 {
     gap: var(--space-xs);
 }
 
+/* Posts page reminder: soft mint note, only as wide as its text */
+.banner {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: var(--space-xs);
+    margin: 0 0 var(--space-md);
+    padding: var(--space-xs) var(--space-sm);
+    background-color: var(--color-accent-soft);
+    border-radius: 10px;
+    color: var(--color-primary);
+}
+
+/* Info icon in front of the banner text */
+.banner::before {
+    content: "ⓘ";
+    font-weight: var(--weight-semibold);
+}
+
 /* Review bar: sentence with the Approve all button right after it */
 .review-bar {
     display: flex;
@@ -648,7 +667,7 @@ h3 {
     margin: 0;
 }
 
-/* Available points and error stacked on teh left of the popup buttons */
+/* Available points and error stacked on the left of the popup buttons */
 .form-messages {
     margin-right: auto;
 }
@@ -661,6 +680,42 @@ h3 {
 .feedback-panel h2 {
     margin-top: 0;
 }
+
+/* Thank-you card: icon, heading, text and button stacked in the center */
+.feedback-thanks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-sm);
+    padding: var(--space-lg) var(--space-sm);
+}
+
+/* Mint circle with a check mark above the heading */
+.feedback-thanks::before {
+    content: "✓";
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-primary);
+    font-size: var(--text-title);
+    font-weight: var(--weight-semibold);
+}
+
+/* Lets the gap control the spacing instead of the browser */
+.feedback-thanks h2, .feedback-thanks p {
+    margin: 0;
+}
+
+/* Muted sentence under the heading */
+.feedback-thanks p {
+    color: var(--color-text-muted);
+}
+
 /* ==================== PHONES ==================== */
 @media screen and (max-width: 768px) {
 

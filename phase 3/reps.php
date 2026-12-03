@@ -1,10 +1,10 @@
 <?php
-    $pageTitle = "Reps";
-    $pageScript = "reps.js";
-    require_once __DIR__."/header.php";
-    require_once __DIR__."/nav.php";
-?>
+    require_once __DIR__."/page.php";
+    $repspage = new Page();
+    $repspage->title = "Reps";
+    $repspage->script = "reps.js";
 
+    $repspage->content = '
     <!-- Page content: everything unique to Reps -->
     <main class="page-content">
         <!-- Page title, rep count (filled in by reps.js), and Add rep button -->
@@ -55,7 +55,7 @@
             </table>
         </div>
 
-        <!-- Side panel with one rep's details, filled in by reps.js when a row is clicked -->
+        <!-- Side panel with details for one rep, filled in by reps.js when a row is clicked -->
         <aside class="side-panel" id="rep-panel" aria-label="Rep details">
             <div class="side-panel-header">
                 <h2 id="panel-rep-name"></h2>
@@ -123,4 +123,6 @@
         <!-- Toast message in the corner -->
         <div id="toast" class="toast hidden" role="status"></div>
     </main>
-<?php require_once __DIR__."/footer.php"; ?>
+    ';
+    $repspage->Display();
+?>

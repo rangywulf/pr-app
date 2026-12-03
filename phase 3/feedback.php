@@ -1,8 +1,8 @@
 <?php
-    $pageTitle = "Feedback";   
-?>
+    require_once __DIR__."/page.php";
+    $feedbackpage = new Page();
+    $feedbackpage->title = "Feedback";
 
-<?php
     // Saves new feedback to the file when the form is sent
     date_default_timezone_set('America/Denver');
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -36,9 +36,7 @@
         }
         $lines = $results;
     }
-
-    require_once __DIR__."/header.php";
-    require_once __DIR__."/nav.php";
+    ob_start();
 ?>
 
     <!-- Page content: everything unique to Feedback -->
@@ -53,9 +51,11 @@
         <!-- Feedback form -->
         <section class="panel feedback-panel">
             <?php if (isset($_GET['sent'])):?>
-                <h2>Thanks! We got your feedback.</h2>
-                <p>We read every message. It helps us make Shiver better.</p>
-                <a href="feedback.php" class="button-link">Send more feedback</a>
+                <div class="feedback-thanks">
+                    <h2>Thanks! We got your feedback.</h2>
+                    <p>We read every message. It helps us make Shiver better.</p>
+                    <a href="feedback.php" class="button-link">Send more feedback</a>
+                </div>
             <?php else: ?>
             <form method="post" action="feedback.php">
                 <h2>Send us feedback</h2>
@@ -110,4 +110,7 @@
             </table>
         </section>
     </main>
-<?php require_once __DIR__."/footer.php"; ?>
+<?php
+    $feedbackpage->content = ob_get_clean();
+    $feedbackpage->Display();
+?>

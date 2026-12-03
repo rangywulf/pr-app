@@ -1,10 +1,10 @@
 <?php
-    $pageTitle = "Redeem";
-    $pageScript = "redeem.js";
-    require_once __DIR__."/header.php";
-    require_once __DIR__."/nav.php";
-?>
+    require_once __DIR__."/page.php";
+    $redeempage = new Page();
+    $redeempage->title = "Redeem";
+    $redeempage->script = "redeem.js";
 
+    $redeempage->content = '
     <!-- Page content: Everything unique to Redeem -->
     <main class="page-content">
         <!-- Page title and Redeem points button -->
@@ -107,4 +107,6 @@
         <!-- Toast message in the corner -->
         <div id="toast" class="toast hidden" role="status"></div>
      </main>
-<?php require_once __DIR__."/footer.php"; ?>
+     ';
+    $redeempage->Display();
+?>

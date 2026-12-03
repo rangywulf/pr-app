@@ -1,12 +1,31 @@
 <?php
-    $pageTitle = "Posts";
-    $pageScript = "posts.js";
-    require_once __DIR__."/header.php";
-    require_once __DIR__."/nav.php";
-?>
+    require_once __DIR__."/page.php";
+    class PostsPage extends Page {
+        public $banner = "Reps get their points as soon as you approve a post.";
+        public $heading = "";
+        public function DisplayBanner() {
+            echo '<p class="banner" role="note">'.$this->banner.'</p>';
+        }
 
+        public function Display() {
+            $this->DisplayHeader();
+            $this->DisplayMenu();
+            echo '<main class="page-content">';
+            echo $this->heading;
+            $this->DisplayBanner();
+            echo $this->content;
+            echo '</main>';
+            $this->DisplayFooter();
+        }
+    }
+
+    $postspage = new PostsPage();
+    $postspage->title = "Posts";
+    $postspage->script = "posts.js";    
+
+    $postspage->heading = '
     <!-- Page content: everything unique to Posts -->
-    <main class="page-content">
+    
         <!-- Page title and Add post button -->
         <header class="page-header">
             <div class="page-header-text">
@@ -16,7 +35,9 @@
                 <button type="button" class="button-link" id="add-post">Add post</button>
             </div>
         </header>
+        ';
 
+        $postspage->content = '
         <!-- Filter tabs -->
         <div class="tabs">
             <button type="button" class="tab active" data-status="pending">Pending <span class="tab-count"
@@ -109,5 +130,7 @@
 
         <!-- Toast message in the corner -->
         <div id="toast" class="toast hidden" role="status"></div>
-    </main>
-<?php require_once __DIR__."/footer.php"; ?>
+    
+    ';
+    $postspage->Display();
+?>
