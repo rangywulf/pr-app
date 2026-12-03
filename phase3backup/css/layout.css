@@ -1,0 +1,180 @@
+/* ==========================================================
+   layout.css
+   PR App, Phase 3: Owner Dashboard
+
+   Purpose:  Page structure. Sets up the main page grid and
+             positions the top bar, sidebar, and main content.
+
+   Depends on: brand.css (all colors, fonts, type sizes, and
+               spacing come from variables defined there).
+               brand.css must be linked before this file.
+
+   Sections:
+     1. Page grid
+     2. Top bar
+     3. Sidebar
+     4. Main content
+     5. Footer
+     6. Phones and tablets
+   ========================================================== */
+
+/* ==========================================================
+   1. Page grid
+   ========================================================== */
+
+/* Page layout: top bar across the top, sidebar and page content below */
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "header header"
+        "nav main";
+    background: var(--color-sidebar);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+}
+
+/* ==========================================================
+   2. Top bar
+   ========================================================== */
+
+/* Teal top bar across the top of every page */
+.top-bar {
+    background-color: var(--color-primary);
+    grid-area: header;
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-xs) var(--space-lg);
+    height: var(--topbar-height);
+    box-sizing: border-box;
+    box-shadow: 0 2px 6px rgba(18, 64, 73, 0.3);
+    position: relative;
+    z-index: 5;
+}
+
+/* Logo size */
+.top-bar .logo {
+    height: 56px;
+    width: auto;
+}
+
+/* Shop name in white */
+.top-bar .shop-name {
+    color: var(--color-surface);
+}
+
+/* Shop circle and name sit together on the right */
+.shop-account {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-left: auto;
+}
+
+/* Shop initials in a mint circle */
+.shop-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-primary);
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+}
+
+/* Menu button: hidden on desktop, shown on phones */
+.menu-button {
+    display: none;
+    background-color: transparent;
+    border: none;
+    color: var(--color-surface);
+    font-size: var(--text-title);
+    cursor: pointer;
+}
+
+/* ==========================================================
+   3. Sidebar
+   ========================================================== */
+
+/* Sidebar with the page links stacked */
+.sidebar {
+    grid-area: nav;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-md);
+    background: var(--color-bg);
+    border-right: 1px solid var(--color-sand-dark);
+}
+
+/* Sidebar links */
+.sidebar .nav-link {
+    text-decoration: none;
+    color: var(--color-primary);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: 6px;
+}
+
+/* Highlight for the current page */
+.sidebar .nav-link.active {
+    background: var(--color-accent-soft);
+    font-weight: var(--weight-semibold);
+}
+
+/* ==========================================================
+   4. Main content
+   ========================================================== */
+
+/* Page content area */
+.page-content {
+    grid-area: main;
+    --page-pad: var(--space-lg);
+    padding: var(--page-pad);
+    min-width: 0;
+}
+
+/* ==========================================================
+   5. Footer
+   ========================================================== */
+
+/* ==========================================================
+   6. Phones and tablets
+   ========================================================== */
+@media screen and (max-width: 768px) {
+    /* One column: top bar, sidebar, then page content */
+    body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr;
+        grid-template-areas: "header" "nav" "main";
+    }
+
+    /* Show the menu button */
+    .menu-button {
+        display: block;
+    }
+
+    /* Sidebar stays hidden until the menu button opens it */
+    .sidebar {
+        display: none;
+    }
+
+    .sidebar.open {
+        display: flex;
+    }
+
+    /* Less padding around the page content */
+    .page-content {
+        --page-pad: var(--space-sm);
+    }
+
+    /* Only the shop initials circle shows on phones */
+    .top-bar .shop-name {
+        display: none;
+    }
+}

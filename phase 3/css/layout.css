@@ -28,9 +28,10 @@ body {
     min-height: 100vh;
     display: grid;
     grid-template-columns: 240px 1fr;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     grid-template-areas: "header header"
-        "nav main";
+        "nav main"
+        "footer main";
     background: var(--color-sidebar);
     font-family: var(--font-body);
     font-size: var(--text-body);
@@ -142,6 +143,16 @@ body {
 /* ==========================================================
    5. Footer
    ========================================================== */
+/* Footer sits under the page content, beside the sidebar */   
+.site-footer {
+    grid-area: footer;
+    padding: var(--space-sm) var(--space-lg);
+    border-right: 1px solid var(--color-sand-dark);
+    color: var(--color-test-muted);
+    background: var(--color-bg);
+    font-size: var(--text-small);
+    text-align: center;
+}
 
 /* ==========================================================
    6. Phones and tablets
@@ -150,8 +161,8 @@ body {
     /* One column: top bar, sidebar, then page content */
     body {
         grid-template-columns: 1fr;
-        grid-template-rows: auto auto 1fr;
-        grid-template-areas: "header" "nav" "main";
+        grid-template-rows: auto auto 1fr auto;
+        grid-template-areas: "header" "nav" "main" "footer";
     }
 
     /* Show the menu button */

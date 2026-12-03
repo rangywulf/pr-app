@@ -62,7 +62,7 @@ function fillRedemptionTable(redemptionList) {
                         <td>${requested}</td>
                         <td>${reviewed}</td>
                         <td>${source}</td>
-                        <td class="status-col"><span class="badge badge${redemption.status}">${redemption.status}</span></td>
+                        <td class="status-col"><span class="badge badge-${redemption.status}">${redemption.status}</span></td>
                         <td>${reverseButton}</td>`;
         
         tableBody.appendChild(row);

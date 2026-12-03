@@ -1,0 +1,733 @@
+/* Components: grouped by where they're used, shared pieces first */
+
+/* ==================== ALL PAGES ==================== */
+
+/* ---------- Headings ---------- */
+
+/* All headings are deep teal */
+h1,
+h2,
+h3 {
+    color: var(--color-primary);
+}
+
+/* ---------- Page header ---------- */
+
+/* Title on the left, buttons on the right, lined up along the bottom */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: var(--space-md);
+}
+
+/* Removes the browser's extra space around page titles */
+.page-header h1 {
+    margin: 0;
+}
+
+/* Title and subtitle side by side, sitting on the same line */
+.page-header-text {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+}
+
+/* Header buttons side by side with a small gap */
+.page-header-actions {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+/* ---------- Buttons ---------- */
+
+/* Main button: deep teal box with white text (looks the same on links and buttons) */
+.button-link {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    text-decoration: none;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: 10px;
+    font-weight: var(--weight-semibold);
+    border: 1px solid var(--color-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    cursor: pointer;
+}
+
+/* Outline button: white box with deep teal text and border */
+.button-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+}
+
+/* ---------- Tabs ---------- */
+
+/* Row of pill-style filter tabs with a small gap between them */
+.tabs {
+    display: flex;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+}
+
+/* Each tab: plain text button with rounded ends */
+.tab {
+    background-color: transparent;
+    border: none;
+    border-radius: 999px;
+    padding: var(--space-xs) var(--space-sm);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    color: var(--color-primary);
+    cursor: pointer;
+}
+
+/* Selected tab: soft mint pill with bolder text */
+.tab.active {
+    background-color: var(--color-accent-soft);
+    font-weight: var(--weight-semibold);
+}
+
+/* ---------- Cards ---------- */
+
+/* White box with rounded corners and a soft teal shadow */
+.metric-card,
+.panel,
+.post-card {
+    background-color: var(--color-surface);
+    box-shadow: 0 1px 3px rgba(18, 64, 73, 0.12);
+    border-radius: 10px;
+    padding: var(--space-sm);
+}
+
+/* Lets wide tables scroll left and right inside the card */
+.panel {
+    overflow-x: auto;
+}
+
+/* ---------- Tables ---------- */
+
+/* Tables fill the card, with single lines between cells */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Table cells: left-aligned with a little breathing room */
+.data-table th,
+.data-table td {
+    text-align: left;
+    padding: var(--space-xs);
+}
+
+/* Mint line under the header row */
+.data-table th {
+    border-bottom: 1px solid var(--color-accent-soft);
+}
+
+/* Cream stripe on every other row */
+.data-table tbody tr:nth-child(even) {
+    background-color: var(--color-bg);
+}
+
+/* ---------- Badges ---------- */
+
+/* Status badges: small rounded labels with deep teal text */
+.badge {
+    display: inline-block;
+    padding: 2px var(--space-xs);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: var(--text-small);
+    color: var(--color-primary);
+    text-transform: capitalize;
+}
+
+/* Active reps and approved posts: mint */
+.badge-active,
+.badge-approved {
+    background-color: var(--color-accent-soft);
+}
+
+/* Paused reps and rejected posts: sand with a dark sand edge */
+.badge-paused,
+.badge-rejected {
+    background-color: var(--color-sidebar);
+    border-color: var(--color-sand-dark);
+}
+
+/* Invited reps: white with a teal edge */
+.badge-invited {
+    background-color: var(--color-surface);
+    border-color: var(--color-chart-1);
+}
+
+/* Pending posts: white with an orange edge */
+.badge-pending {
+    background-color: var(--color-surface);
+    border-color: var(--color-attention);
+}
+
+/* ---------- Toast ---------- */
+
+/* Short message that pops up in the bottom right corner */
+.toast {
+    position: fixed;
+    bottom: var(--space-md);
+    right: var(--space-md);
+    padding: var(--space-xs) var(--space-sm);
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    border-radius: 10px;
+}
+
+/* ==================== OVERVIEW ==================== */
+
+/* Greeting above the Overview title, on its own line */
+.greeting {
+    font-size: var(--text-card-title);
+    color: var(--color-primary);
+    margin-top: 0;
+    margin-bottom: var(--space-xs);
+    flex-basis: 100%;
+}
+
+/* Metric cards: 5 equal columns */
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-sm);
+}
+
+/* Label over the big number, with a small gap */
+.metric-label {
+    color: var(--color-primary);
+    font-weight: var(--weight-semibold);
+    margin-top: 0;
+    margin-bottom: var(--space-xs);
+}
+
+/* Big number inside each metric card */
+.metric-value {
+    font-size: var(--text-number);
+    font-weight: var(--weight-semibold);
+    margin: 0;
+}
+
+/* Chart gets 2/3 of the row, Needs review gets 1/3 */
+.overview-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-sm);
+}
+
+/* Space below each row of cards */
+.metric-grid,
+.overview-row {
+    margin-bottom: var(--space-sm);
+}
+
+/* Chart title sits tight above its subtitle */
+.chart-panel .panel-title {
+    margin-bottom: 0;
+}
+
+/* Small muted line under a card title */
+.panel-subtitle {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+}
+
+/* Box the chart fills, with a set height */
+.chart-box {
+    position: relative;
+    height: 240px;
+}
+
+/* Needs review card: stacks its contents so the link can sit at the bottom */
+.review-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Needs review list: no bullets, no browser spacing */
+.review-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Mint line between rows */
+.review-list li {
+    border-bottom: 1px solid var(--color-accent-soft);
+}
+
+/* No line under the last row */
+.review-list li:last-child {
+    border-bottom: none;
+}
+
+/* Each row: name on the left, date on the right */
+.review-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: var(--space-xs) 0;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+/* Date and arrow: small and muted */
+.review-date {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+}
+
+/* "Review all posts" link pinned to the bottom of the card */
+.review-all {
+    display: inline-block;
+    margin-top: auto;
+    color: var(--color-primary);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    padding-top: var(--space-sm);
+    align-self: flex-start;
+}
+
+/* ==================== REPS ==================== */
+
+/* ---------- Search and sort ---------- */
+
+/* Row with search on the left, sort on the right */
+.toolbar {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+
+/* Shared look for the search box and sort dropdown */
+.search-input,
+.sort-select {
+    padding: var(--space-xs);
+    border: 1px solid var(--color-accent-soft);
+    border-radius: 10px;
+    background-color: var(--color-surface);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+}
+
+/* Search box width */
+.search-input {
+    width: 280px;
+}
+
+/* Discount and PR codes in a typewriter-style font */
+.code {
+    font-family: var(--font-mono);
+}
+
+/* Pointer cursor on rep rows, since clicking one opens the side panel */
+#reps-table-body tr {
+    cursor: pointer;
+}
+
+/* Normal cursor on the "No reps found" row */
+#reps-table-body tr.empty-row {
+    cursor: default;
+}
+
+/* ---------- Side panel ---------- */
+
+/* Rep details panel on the right, below the top bar, dimming the page behind it */
+.side-panel {
+    position: fixed;
+    top: var(--topbar-height);
+    right: 0;
+    bottom: 0;
+    width: 440px;
+    z-index: 10;
+    background-color: var(--color-bg);
+    padding: var(--space-md);
+    box-sizing: border-box;
+    overflow-y: auto;
+    display: none;
+    box-shadow: -4px 0 16px rgba(18, 64, 73, 0.15), 0 0 0 100vmax rgba(18, 64, 73, 0.15);
+}
+
+/* Shows the panel when JS adds the open class */
+.side-panel.open {
+    display: block;
+}
+
+/* Small text inside the panel uses deep teal so it's easy to read on mint */
+.side-panel .panel-email,
+.side-panel .panel-stat-label,
+.side-panel .history-redeemed {
+    color: var(--color-primary);
+}
+
+/* Rep name on the left, close button on the right */
+.side-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+}
+
+/* Removes the browser's extra space around the rep name */
+.side-panel-header h2 {
+    margin: 0;
+}
+
+/* Close button: just the X, no box */
+.close-button {
+    background-color: transparent;
+    border: none;
+    font-size: var(--text-card-title);
+    color: var(--color-primary);
+    cursor: pointer;
+}
+
+/* Rep email under the name, small */
+.panel-email {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+    margin-bottom: var(--space-xs);
+}
+
+/* Discount code and PR code side by side */
+.panel-codes {
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
+    margin-bottom: var(--space-md);
+}
+
+/* Title at the top of each panel card */
+.panel-section-title {
+    font-size: var(--text-card-title);
+    color: var(--color-primary);
+    margin-top: 0;
+    margin-bottom: var(--space-xs);
+}
+
+/* Panel lists: no bullets, no browser spacing */
+.panel-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* Social media icons in a row */
+#panel-accounts {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+/* Social media icons: bigger and deep teal */
+#panel-accounts a {
+    font-size: var(--text-title);
+    color: var(--color-primary);
+}
+
+/* Balance, posts, and redeemed in 3 equal columns */
+.panel-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-sm);
+}
+
+/* Small label above each stat */
+.panel-stat-label {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+/* Stat numbers */
+.panel-stat-value {
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-semibold);
+    margin: 0;
+}
+
+/* Earned history lines in green */
+.history-earned {
+    color: var(--color-earned);
+}
+
+/* Post links in earned lines match the green */
+.history-earned a {
+    color: inherit;
+}
+
+/* Redeemed history lines */
+.history-redeemed {
+    color: var(--color-text-muted);
+}
+
+/* History rows: date, description, and amount in columns, with a line under each */
+#panel-history li {
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    gap: var(--space-sm);
+    padding: var(--space-xs);
+    border-bottom: 1px solid var(--color-chart-1);
+}
+
+/* Message shown when a list has nothing in it */
+#panel-history li.empty-state,
+#panel-accounts li.empty-state {
+    display: block;
+    border-bottom: none;
+}
+
+/* Amounts line up on the right edge */
+.history-amount {
+    text-align: right;
+}
+
+/* Mint cards around each panel section */
+.panel-card {
+    background-color: var(--color-accent-soft);
+    border-radius: 10px;
+    padding: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+/* ==================== POSTS ==================== */
+
+/* Pending count: small orange pill inside the tab */
+.tab-count {
+    background-color: var(--color-attention);
+    color: var(--color-surface);
+    font-size: var(--text-small);
+    padding: 2px var(--space-xs);
+    border-radius: 999px;
+    margin-left: var(--space-xs);
+}
+
+/* Post cards fill the row, each at least 260px wide */
+.post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-sm);
+}
+
+/* Mint box with the platform icon centered */
+.post-thumb {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 120px;
+    background-color: var(--color-accent-soft);
+    border-radius: 10px;
+    color: var(--color-primary);
+    font-size: 40px;
+    margin-bottom: var(--space-sm);
+}
+
+/* Card text area */
+.post-body {
+    margin-bottom: var(--space-sm);
+}
+
+/* Removes the browser's spacing between card text lines */
+.post-body p {
+    margin: 0;
+}
+
+/* Rep name stands out */
+.post-rep {
+    font-weight: var(--weight-semibold);
+    color: var(--color-primary);
+}
+
+/* Platform, date, and source: small and muted */
+.post-meta,
+.post-source {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+}
+
+/* Bottom of each card: points on the left, buttons on the right */
+.post-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Points in green */
+.post-points {
+    font-weight: var(--weight-semibold);
+    color: var(--color-earned);
+}
+
+/* Approve and Reject buttons side by side */
+.post-actions {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+/* Review bar: sentence with the Approve all button right after it */
+.review-bar {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+    margin-bottom: var(--space-sm);
+}
+
+/* Review bar sentence: muted, no browser spacing */
+.review-text {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+/* Post cards fade smoothly */
+.post-card {
+    transition: opacity 0.3s;
+}
+
+/* Fades a card out after it's approved or rejected */
+.post-card.fading-out {
+    opacity: 0;
+}
+
+/* ---------- Popups ---------- */
+
+/* Popup box: white with a mint border and rounded corners */
+.modal {
+    width: 480px;
+    padding: var(--space-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-accent-soft);
+    border-radius: 10px;
+}
+
+/* Each form field: label stacked above the box */
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-sm);
+}
+
+/* Text boxes and dropdowns use the page font with a thin muted border */
+.form-field input,
+.form-field select, .form-field textarea {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    padding: var(--space-xs);
+    border: 1px solid var(--color-text-muted);
+    border-radius: 6px;
+}
+
+/* Popup buttons on the right, with a small gap */
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+    margin-top: var(--space-md);
+}
+
+/* Popup title with space below it */
+.modal h2 {
+    margin-top: 0;
+    margin-bottom: var(--space-md);
+}
+
+/* Red error message inside a popup */
+.form-error {
+    color: var(--color-error);
+    font-size: var(--text-small);
+    margin: 0;
+}
+
+/* Available points and error stacked on teh left of the popup buttons */
+.form-messages {
+    margin-right: auto;
+}
+
+/* ==================== FEEDBACK ==================== */
+.feedback-panel {
+    margin-bottom: var(--space-md);
+}
+
+.feedback-panel h2 {
+    margin-top: 0;
+}
+/* ==================== PHONES ==================== */
+@media screen and (max-width: 768px) {
+
+    /* Two metric cards per row instead of four */
+    .metric-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Chart on top, Needs review underneath */
+    .overview-row {
+        grid-template-columns: 1fr;
+    }
+
+    /* Tabs drop to a second line if they don't fit */
+    .tabs {
+        flex-wrap: wrap;
+    }
+
+    /* Popups take up most of the screen width */
+    .modal {
+        width: 90%;
+        box-sizing: border-box;
+    }
+
+    /* Search and sort stack on top of each other */
+    .toolbar {
+        flex-wrap: wrap;
+    }
+
+    /* Search box fills the width */
+    .search-input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Side panel fills the screen width */
+    .side-panel {
+        width: 100%;
+    }
+
+    /* Shorter post thumbnails */
+    .post-thumb {
+        height: 80px;
+    }
+
+    /* Table cells stay on one line, and the table scrolls sideways */
+    .data-table th,
+    .data-table td {
+        white-space: nowrap;
+    }
+
+    /* Header button moves below the title */
+    .page-header {
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+    }
+
+    /* Button text stays on one line */
+    .page-header .button-link {
+        white-space: nowrap;
+    }
+
+}
+
+/* ==================== HELPERS ==================== */
+
+/* Hides anything it's added to (stays at the bottom so it always wins) */
+.hidden {
+    display: none;
+}

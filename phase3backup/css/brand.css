@@ -1,0 +1,42 @@
+/* Brand colors, fonts, text sizes, and spacing used by every page */
+:root {
+    /* Colors */
+    --color-bg: #f5f1ea;
+    --color-surface: #ffffff;
+    --color-sidebar: #eee6d7;
+    --color-sand-dark: #c9b994;
+    --color-primary: #124049;
+    --color-accent-soft: #ccded4;
+    --color-chart-1: #64a29d;
+    --color-chart-2: #85b197;
+    --color-earned: #336650;
+    --color-attention: #da7f48;
+    --color-text-muted: #557176;
+    --color-error: #b3261e;
+
+    /* Fonts */
+    --font-heading: Fredoka, sans-serif;
+    --font-body: Inter, sans-serif;
+    --font-mono: monospace;
+
+    /* Text sizes */
+    --text-title: 24px;
+    --text-number: 28px;
+    --text-card-title: 16px;
+    --text-body: 14px;
+    --text-small: 12px;
+
+    /* Font weights */
+    --weight-regular: 400;
+    --weight-semibold: 600;
+
+    /* Spacing */
+    --space-xs: 8px;
+    --space-sm: 16px;
+    --space-md: 24px;
+    --space-lg: 32px;
+    --space-xl: 48px;
+
+    /* Layout */
+    --topbar-height: 72px;
+}
