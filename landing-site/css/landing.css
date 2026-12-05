@@ -1,0 +1,456 @@
+/* Landing page styles (pre-login marketing site) */
+
+/* ==================== PAGE BASICS ==================== */
+/* Sand page, body font, deep teal text, no gap at the edges */
+body {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    color: var(--color-primary);
+    background-color: var(--color-sidebar);
+    margin: 0;
+}
+
+/* All headings use the heading font and deep teal */
+h1, h2, h3 {
+    font-family: var(--font-heading);
+    color: var(--color-primary);
+    margin-top: 0;
+}
+
+/* Centered column, 1200px max, with breathing room on the sides */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-md);
+    box-sizing: border-box;
+}
+
+/* small mint pill label that sits above a heading */
+.eyebrow {
+    display: inline-block;
+    background-color: var(--color-accent-soft);
+    color: var(--color-primary);
+    padding: 4px var(--space-sm);
+    border-radius: 999px;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+}
+
+/* big centered heading at the top of a section */
+.section-title {
+    font-size: 36px;
+    text-align: center;
+    margin-bottom: var(--space-xs);
+}
+
+/* ==================== TOP NAV ==================== */
+/* cream bar across the top with a dark sand line under it */
+.site-header {
+    background-color: var(--color-bg);
+    border-bottom: 1px solid var(--color-sand-dark);
+    padding: var(--space-sm) 0;
+}
+
+/* logo left, links middle, buttons right, all centered vertically */
+.header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+/* logo sized to fit the bar, width keeps its shape */
+.logo {
+    height: 40px;
+    width: auto;
+    display: block;
+}
+
+/* nav links side by side with space between */
+.site-nav {
+    display: flex;
+    gap: var(--space-md);
+}
+
+/* nav links in deep teal, no underline, a little bolder */
+.site-nav a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: var(--weight-semibold);
+}
+
+/* header buttons side by side with a small gap */
+.header-actions {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: center;
+}
+
+/* ==================== BUTTONS ==================== */
+/* Main button: deep teal box with white text */
+.button-link {
+    display: inline-block;
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    text-decoration: none;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: 10px;
+    border: 1px solid var(--color-primary);
+    font-weight: var(--weight-semibold);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    cursor: pointer;
+}
+
+/*  Outline button, white box with deep teal text and border */
+.button-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+}
+
+/* white button for dark teal backgrounds */
+.button-light {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    border-color: var(--color-surface);
+}
+
+/* ==================== HERO ==================== */
+/* big space above and below the hero */
+.hero {
+    padding: var(--space-xl) 0;
+}
+
+/* text and screenshot in two equal columns, centered vertically */
+.hero-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xl);
+    align-items: center;
+}
+
+/* big hero headline with tight line spacing */
+.hero h1 {
+    font-size: 56px;
+    line-height: 1.1;
+    margin-bottom: var(--space-sm);
+}
+
+/* slightly larger, muted sentence under the headline */
+.hero-subtitle {
+    font-size: var(--text-card-title);
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin-top: 0;
+    margin-bottom: var(--space-md);
+}
+
+/* hero buttons side by side, wrapping if space runs out */
+.hero-buttons {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+}
+
+/* screenshot in a white rounded frame with a soft teal shadow */
+.hero-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    background-color: var(--color-surface);
+    padding: var(--space-xs);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(18, 64, 73, 0.15);
+    box-sizing: border-box;
+}
+
+/* ==================== HOW IT WORKS ==================== */
+/* cream band with big space above and below */
+.how-it-works {
+    background-color: var(--color-bg);
+    padding: var(--space-xl) 0;
+}
+
+/* centered muted sentence under the section title */
+.section-subtitle {
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--text-card-title);
+    margin-top: 0;
+    margin-bottom: var(--space-lg);
+}
+
+/* three step cards in equal columns */
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md);
+}
+
+/* white card with rounded corners and a soft teal shadow */
+.step-card {
+    background-color: var(--color-surface);
+    box-shadow: 0 1px 3px rgba(18, 64, 73, 0.12);
+    border-radius: 10px;
+    padding: var(--space-md);
+}
+
+/* step number centered in a mint circle */
+.step-number {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    font-family: var(--font-heading);
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-semibold);
+    margin-bottom: var(--space-sm);
+}
+
+/* card heading, slightly bigger than body text (steps and features) */
+.step-card h3,
+.feature h3 {
+    font-size: 18px;
+    margin-bottom: var(--space-xs);
+}
+
+/* card description, muted with easy to read line spacing (steps and features) */
+.step-card p,
+.feature p {
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* ==================== AUDIENCES ==================== */
+/* big space above and below the audience cards */
+.audiences {
+    padding: var(--space-xl) 0;
+}
+
+/* owner card and rep card in two equal columns */
+.audience-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+}
+
+/* Shared shape for both audience cards */
+.audience-card {
+    border-radius: 16px;
+    padding: var(--space-lg);
+}
+
+/* owner card, deep teal with white text */
+.audience-shops {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+}
+
+/* owner card heading turns white so it shows on teal */
+.audience-shops h2 {
+    color: var(--color-surface);
+}
+
+/* rep card, white with card shadow */
+.audience-reps {
+    background-color: var(--color-surface);
+    box-shadow: 0 1px 3px rgba(18, 64, 73, 0.12);
+}
+
+/* list with no bullets or browser spacing, space before what comes next */
+.check-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 0;
+    margin-bottom: var(--space-md);
+}
+
+/* checkmark and text side by side, with space between items */
+.check-list li {
+    display: flex;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-xs);
+    line-height: 1.5;
+}
+
+/* checkmarks in a soft teal, never squished by long text */
+.check-list i {
+    color: var(--color-chart-1);
+    flex-shrink: 0;
+}
+
+/* checkmarks on the dark owner card turn mint */
+.audience-shops .check-list i {
+    color: var(--color-accent-soft);
+}
+
+/* small muted note at the bottom of the rep card */
+.join-note {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* ==================== FEATURES ==================== */
+/* second cream band with big space above and below */
+.features {
+    background-color: var(--color-bg);
+    padding: var(--space-xl) 0;
+}
+
+/* four features in equal columns, with space below the title */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+}
+
+/* icon centered in a mint rounded square */
+.feature-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: var(--color-accent-soft);
+    font-size: var(--text-title);
+    margin-bottom: var(--space-sm);
+}
+
+/* ==================== CLOSING BAND ==================== */
+/* big space above and below the closing band */
+.closing {
+    padding: var(--space-xl) 0;
+}
+
+/* deep teal rounded box with centered white text */
+.closing-band {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    border-radius: 16px;
+    padding: var(--space-xl);
+    text-align: center;
+}
+
+/* closing heading, big and white so it shows on teal */
+.closing-band h2 {
+    color: var(--color-surface);
+    font-size: 36px;
+    margin-bottom: var(--space-xs);
+}
+
+/* closing sentence, a little bigger, with space before the button */
+.closing-band p {
+    font-size: var(--text-card-title);
+    line-height: 1.5;
+    margin-top: 0;
+    margin-bottom: var(--space-md);
+}
+
+/* ==================== FOOTER ==================== */
+/* cream bar at the bottom with a dark sand line above it */
+.site-footer {
+    background-color: var(--color-bg);
+    border-top: 1px solid var(--color-sand-dark);
+    padding: var(--space-md) 0;
+}
+
+/* logo left, credit middle, links right, centered vertically */
+.footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+/* smaller logo in the footer, width keeps its shape */
+.footer-logo {
+    height: 32px;
+    width: auto;
+    display: block;
+}
+
+/* small muted credit line */
+.footer-credit {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+/* footer links side by side with space between */
+.footer-nav {
+    display: flex;
+    gap: var(--space-md);
+}
+
+/* small muted footer links with no underline */
+.footer-nav a {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+    text-decoration: none;
+}
+
+/* ==================== PHONES ==================== */
+@media screen and (max-width: 768px) {
+    /* hero text on top, screenshot underneath */
+    .hero-row {
+        grid-template-columns: 1fr;
+    }
+
+    /* step cards stack */
+    .steps {
+        grid-template-columns: 1fr;
+    }
+
+    /* owner card on top, rep card underneath */
+    .audience-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* features in two columns instead of four */
+    .feature-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    /* header items can wrap onto a second line */
+    .header-row {
+        flex-wrap: wrap;
+    }
+
+    /* nav links move to their own full-width line under the logo and buttons */
+    .site-nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* smaller hero headline on phones */
+    .hero h1 {
+        font-size: 40px;
+    }
+
+    /* smaller section and closing headings on phones */
+    .section-title, .closing-band h2 {
+        font-size: 28px;
+    }
+
+    /* less padding inside the closing band on phones */
+    .closing-band {
+        padding: var(--space-lg);
+    }
+
+    /* footer pieces stack in a centered column on phones */
+    .footer-row {
+        flex-direction: column;
+        text-align: center;
+    }
+}
