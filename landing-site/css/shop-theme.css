@@ -1,0 +1,36 @@
+/* ==========================================================
+   shop-theme.css
+   Shop Join page: Hippie Goth Stickers
+
+   Purpose:  The shop's brand. This file only changes variable
+             values. It is linked AFTER brand.css, so these
+             values win.
+
+   Later:    Each variable here becomes one setting the owner
+             can change (wishlist #13, #14). PHP will write the
+             shop's saved values in place of this file.
+   ========================================================== */
+
+:root {
+    /* Fonts */
+    --font-heading: Inter, sans-serif;  /* bold, tight headings */
+
+    /* Page */
+    --color-bg: #000000;           /* page background */
+    --color-text: #ffffff;         /* body text */
+    --color-heading: #ffffff;      /* headings */
+
+    /* Raised areas and lines */
+    --color-surface: #2b2b2b;      /* charcoal: cards, welcome note */
+    --color-sand-dark: #2b2b2b;    /* hairline borders */
+
+    /* The one loud color: buttons and the closing band */
+    --color-button: #c30b0b;       /* red */
+    --color-button-text: #ffffff;  /* text on red */
+
+    /* Small accents: eyebrow, icons, step numbers */
+    --color-accent-soft: #fff01f;  /* yellow */
+    --color-accent-1: #fff01f;     /* yellow */
+    --color-accent-2: #ff5f1f;     /* orange */
+    --color-accent-3: #7ed957;     /* green */
+}
