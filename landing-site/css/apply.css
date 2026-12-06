@@ -1,0 +1,270 @@
+/* ==========================================================
+   apply.css
+   Rep Apply page (apply.html) and thank-you page (apply.php)
+
+   Purpose:  Styles for the application card, the form, and the
+             thank-you / error message. Uses brand variables only,
+             never typed color codes, so any shop's theme file
+             can reskin the page.
+
+   Depends on: brand.css, then shop-theme.css, then
+               shop-base.css (linked first). Page basics, buttons,
+               shop header, eyebrow, and footer live in shop-base.css.
+
+   Sections:
+     1. Page layout (section and card)
+     2. Card heading and text
+     3. Form layout
+     4. Social accounts group (fieldset)
+     5. Inputs, dropdown, and text box
+     6. Submit button
+     7. Thank-you page (back link)
+     8. Phones (768px)
+   ========================================================== */
+
+/* ==========================================================
+   1. Page layout
+   ========================================================== */
+
+/* Space around the card */
+.apply-section {
+    padding: 64px 0;
+}
+
+/* Narrow card on the surface color.
+   .apply-card is also a .container, so it already gets
+   margin: 0 auto from shop-base.css (centered). These rules
+   load later, so they win over the container's width and padding. */
+.apply-card {
+    max-width: 640px;
+    padding: var(--space-xl);
+    border: 1px solid var(--color-sand-dark);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+/* ==========================================================
+   2. Card heading and text
+   ========================================================== */
+
+/* Page title (both the form and the thank-you page) */
+.apply-card h1 {
+    margin-bottom: var(--space-sm);
+    font-size: 44px;
+    letter-spacing: -0.04em;
+}
+
+/* Sentence under the title on the form page */
+.apply-subtitle {
+    margin: 0 0 var(--space-lg);
+    font-size: 17px;
+}
+
+/* Paragraphs on the thank-you and error pages */
+.apply-card > p:not(.eyebrow):not(.apply-subtitle) {
+    margin: 0 0 var(--space-sm);
+    font-size: 17px;
+}
+
+/* ==========================================================
+   3. Form layout
+   ========================================================== */
+
+/* Fields stacked with even space between them */
+.apply-card form {
+    display: grid;
+    gap: var(--space-md);
+}
+
+/* One field: label on top, box underneath */
+.form-field {
+    display: grid;
+    gap: 6px;
+}
+
+/* Field labels */
+.form-field label {
+    color: var(--color-text, var(--color-primary));
+    font-size: 14px;
+    font-weight: var(--weight-semibold);
+}
+
+/* Hidden by apply.js (referral box until "A rep on the team" is picked) */
+.is-hidden {
+    display: none;
+}
+
+/* ==========================================================
+   4. Social accounts group (fieldset)
+   ========================================================== */
+
+/* Social fields: faint lines above and below set the group apart */
+.social-fields {
+    display: grid;
+    gap: var(--space-md);
+    margin: var(--space-sm) 0;
+    padding: var(--space-lg) 0;
+    border: none;
+    border-top: 1px solid color-mix(in srgb, var(--color-text, var(--color-primary)) 15%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text, var(--color-primary)) 15%, transparent);
+}
+
+/* "Your social media accounts": inside the group, under the top line.
+   float: left stops the browser from drawing it on the border. */
+.social-fields legend {
+    float: left;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: var(--color-heading, var(--color-primary));
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* "Fill in the ones you use": small, softer text */
+.field-hint {
+    margin: -12px 0 0;
+    font-size: 14px;
+    color: color-mix(in srgb, var(--color-text, var(--color-primary)) 60%, transparent);
+}
+
+/* ==========================================================
+   5. Inputs, dropdown, and text box
+   ========================================================== */
+
+/* All three share one look: page color box with a hairline */
+.apply-card input,
+.apply-card select,
+.apply-card textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid var(--color-sand-dark);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text, var(--color-primary));
+    font-family: var(--font-body);
+    font-size: 15px;
+    transition: border-color 0.15s;
+}
+
+/* Placeholder text (@yourhandle, etc.) is softer than typed text */
+.apply-card input::placeholder,
+.apply-card textarea::placeholder {
+    color: color-mix(in srgb, var(--color-text, var(--color-primary)) 40%, transparent);
+}
+
+/* Text box: only stretches taller, never wider */
+.apply-card textarea {
+    resize: vertical;
+    line-height: 1.5;
+}
+
+/* Dropdown: pointer cursor so it feels clickable */
+.apply-card select {
+    cursor: pointer;
+}
+
+/* Yellow focus ring, same as the Join page tabs */
+.apply-card input:focus,
+.apply-card select:focus,
+.apply-card textarea:focus {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 2px;
+    border-color: var(--color-accent-soft);
+}
+
+/* ==========================================================
+   6. Submit button
+   ========================================================== */
+
+/* Plain <button> with no class: same look as .button-link */
+.apply-card button {
+    justify-self: start;
+    margin-top: var(--space-sm);
+    padding: 14px 28px;
+    border: 1px solid var(--color-button, var(--color-primary));
+    border-radius: 8px;
+    background: var(--color-button, var(--color-primary));
+    color: var(--color-button-text, var(--color-surface));
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: filter 0.15s;
+}
+
+/* Slightly brighter on hover */
+.apply-card button:hover {
+    filter: brightness(1.15);
+}
+
+/* Yellow ring for keyboard users */
+.apply-card button:focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 2px;
+}
+
+/* ==========================================================
+   7. Thank-you page (back link)
+   ========================================================== */
+
+/* "← Back to Hippie Goth Stickers" */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-md);
+    color: var(--color-text, var(--color-primary));
+    font-size: 15px;
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+}
+
+/* Arrow slides left a little on hover */
+.back-link i {
+    transition: transform 0.15s;
+}
+
+.back-link:hover i {
+    transform: translateX(-4px);
+}
+
+/* Yellow ring for keyboard users */
+.back-link:focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 4px;
+}
+
+/* ==========================================================
+   8. Phones (768px and smaller)
+   ========================================================== */
+@media screen and (max-width: 768px) {
+    /* Less space around the card */
+    .apply-section {
+        padding: 32px 0;
+    }
+
+    /* Card fills the screen width, less padding inside */
+    .apply-card {
+        margin: 0 var(--space-sm);
+        padding: var(--space-lg) var(--space-md);
+    }
+
+    /* Smaller title */
+    .apply-card h1 {
+        font-size: 32px;
+    }
+
+    /* Less padding in the social box */
+    .social-fields {
+        padding: var(--space-sm) var(--space-md) var(--space-md);
+    }
+
+    /* Button full width, easier to tap */
+    .apply-card button {
+        justify-self: stretch;
+    }
+}

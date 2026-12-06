@@ -6,7 +6,9 @@
              never typed color codes, so any shop's theme file
              can reskin the page.
 
-   Depends on: brand.css, then shop-theme.css (linked first).
+   Depends on: brand.css, then shop-theme.css, then
+               shop-base.css (linked first). Page basics, buttons,
+               shop header, eyebrow, and footer live in shop-base.css.
 
    Fallbacks: var(--name, backup) uses the backup when a shop's
               theme doesn't set that variable, so the page still
@@ -17,58 +19,19 @@
                whatever text color the shop picked.
 
    Sections:
-     1. Page basics
-     2. Buttons
-     3. Shop header
+     1. Page basics (Join only)
      4. Invite hero (split: text left, welcome note right)
      4b. Tabs (What you get / How it works)
      5. Perks (cards, inside the first tab)
      6. How it works (numbered timeline, 4 steps, inside the second tab)
      6b. Rep posts strip (photo grid)
      7. Closing band (split: text left, button right)
-     8. Footer
      9. Phones (768px)
    ========================================================== */
 
 /* ==========================================================
    1. Page basics
    ========================================================== */
-
-/* Whole page */
-body {
-    margin: 0;
-    background: var(--color-bg);
-    color: var(--color-text, var(--color-primary));
-    font-family: var(--font-body);
-    font-size: 16px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-}
-
-/* Headings: heavy weight, tight letter spacing, balanced line breaks */
-h1,
-h2,
-h3 {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-    color: var(--color-heading, var(--color-primary));
-    text-wrap: balance;
-}
-
-/* Paragraphs are a little softer than headings */
-p {
-    color: color-mix(in srgb, var(--color-text, var(--color-primary)) 72%, transparent);
-}
-
-/* Centered content column */
-.container {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 0 var(--space-md);
-}
 
 /* Section titles: left aligned, with room below */
 .section-title {
@@ -88,77 +51,6 @@ p {
    without divider lines */
 .join-info {
     background: var(--color-surface);
-}
-
-/* ==========================================================
-   2. Buttons
-   ========================================================== */
-
-/* Main button: the shop's loud color */
-.button-link {
-    display: inline-block;
-    padding: 14px 24px;
-    border: 1px solid var(--color-button, var(--color-primary));
-    border-radius: 8px;
-    background: var(--color-button, var(--color-primary));
-    color: var(--color-button-text, var(--color-surface));
-    font-size: 15px;
-    font-weight: var(--weight-semibold);
-    text-decoration: none;
-    transition: filter 0.15s;
-}
-
-/* Slightly brighter on hover */
-.button-link:hover {
-    filter: brightness(1.15);
-}
-
-/* Outline button (Log in in the header) */
-.button-secondary {
-    padding: 8px 16px;
-    background: transparent;
-    border-color: var(--color-sand-dark);
-    color: var(--color-text, var(--color-primary));
-    font-size: 14px;
-}
-
-/* ==========================================================
-   3. Shop header
-   ========================================================== */
-
-/* Header bar with a hairline under it */
-.shop-header {
-    padding: var(--space-sm) 0;
-    border-bottom: 1px solid var(--color-sand-dark);
-}
-
-/* Logo, name, and Log in in one row */
-.header-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-/* Shop logo */
-.shop-logo {
-    height: 40px;
-    width: auto;
-    border-radius: 6px;
-}
-
-/* Shop name next to the logo */
-.shop-name {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--color-heading, var(--color-primary));
-}
-
-/* Push Log in to the right edge */
-.shop-header .button-link {
-    margin-left: auto;
 }
 
 /* ==========================================================
@@ -197,26 +89,6 @@ p {
 .hero-content .hero-subtitle { grid-area: subtitle; }
 .hero-content .button-link { grid-area: button; justify-self: start; }
 .hero-content .hero-media { grid-area: note; align-self: center; }
-
-/* "You're invited": small caps label with a short line before it */
-.eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 var(--space-md);
-    color: var(--color-accent-soft);
-    font-size: 13px;
-    font-weight: var(--weight-semibold);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-.eyebrow::before {
-    content: "";
-    width: 32px;
-    height: 2px;
-    background: currentColor;
-}
 
 /* Big page title */
 .join-hero h1 {
@@ -569,37 +441,6 @@ p {
 }
 
 /* ==========================================================
-   8. Footer
-   ========================================================== */
-
-/* Footer */
-.site-footer {
-    padding: var(--space-lg) 0;
-}
-
-/* Center the "Powered by" link */
-.footer-row {
-    display: flex;
-    justify-content: center;
-}
-
-/* Text and logo side by side */
-.powered-by {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    color: color-mix(in srgb, var(--color-text, var(--color-primary)) 55%, transparent);
-    font-size: 13px;
-    text-decoration: none;
-}
-
-/* Small Shiver logo */
-.footer-logo {
-    height: 24px;
-    width: auto;
-}
-
-/* ==========================================================
    Tablets (1024px and smaller): 4 steps get tight, so 2 x 2
    ========================================================== */
 @media screen and (max-width: 1024px) {
@@ -692,10 +533,5 @@ p {
     .closing-band .button-link {
         margin-top: var(--space-md);
         text-align: center;
-    }
-
-    /* Hide the shop name; the logo is enough */
-    .shop-name {
-        display: none;
     }
 }
