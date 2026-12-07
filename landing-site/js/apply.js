@@ -3,10 +3,12 @@
    Rep Apply page (apply.html)
    1. Show the referral box only when "A rep on the team" is picked
    2. Require at least one social account before sending
+   3. Show the "Which shops?" box only when "Yes" is picked 
    ========================================================== */
 
 setUpReferralField();
 setUpSocialCheck();
+setUpShopListField();
 
 /* ----------------------------------------------------------
    1. Referral box
@@ -62,3 +64,27 @@ function setUpSocialCheck() {
         });
     }
 }
+
+/* ----------------------------------------------------------
+   3. Show the Which Shops? box only when the applicant picks yes
+   ---------------------------------------------------------- */
+function setUpShopListField() {
+    const shopsField = document.getElementById("shops-list-field");
+    const shopList = document.getElementById("shop_list");
+    const otherShopsRadios = document.querySelectorAll('input[name="other_shops"]');
+
+    shopsField.classList.add("is-hidden");
+    otherShopsRadios.forEach(function (radio) {
+        radio.addEventListener("change", function () {
+            if (radio.value === "yes") {
+                shopsField.classList.remove("is-hidden");
+                shopList.required = true;
+            } else {
+                shopsField.classList.add("is-hidden");
+                shopList.required = false;
+                shopList.value = "";
+            }
+        });
+    });
+}
+

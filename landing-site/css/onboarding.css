@@ -1,0 +1,399 @@
+/* ==========================================================
+   onboarding.css
+   Styles for the rep Onboarding page (onboarding.html) only.
+   Loads after brand.css, shop-theme.css, and shop-base.css,
+   so the header, footer, buttons, and eyebrow come from there.
+   ========================================================== */
+
+
+/* ---------- 1. Section spacing and bands ---------- */
+
+/* Same space above and below every section */
+.welcome-hero, .referral, .first-steps, .points, .closing {
+    padding: 64px 0;
+}
+
+/* Charcoal bands; the other sections show the black page */
+.referral, .points {
+    background-color: var(--color-surface);
+}
+
+
+/* ---------- 2. Section titles ---------- */
+
+/* Big, heavy, tightly spaced headings like the Join page */
+.section-title {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+}
+
+
+/* ---------- 3. Welcome hero ---------- */
+
+/* "Welcome to the team, Sam!" */
+.welcome-hero h1 {
+    font-size: 56px;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+}
+
+/* Softer intro line, kept narrow so it's easy to read */
+.hero-subtitle {
+    font-size: 20px;
+    max-width: 640px;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+    margin-bottom: 32px;
+}
+
+/* Owner's note: charcoal box with a stripe in the button color */
+.owner-welcome {
+    margin: 0;
+    max-width: 560px;
+    background-color: var(--color-surface);
+    border-left: 4px solid var(--color-button);
+    border-radius: 4px;
+    padding: 24px;
+}
+
+/* Small gap between the note and the owner's name */
+.owner-welcome p {
+    margin-bottom: 8px;
+}
+
+/* Owner's name: bold, not slanted, in the accent color */
+.owner-welcome cite {
+    font-style: normal;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--color-accent-soft);
+}
+
+
+/* ---------- 4. Referral code ---------- */
+
+/* Softer line under the title */
+.referral-note {
+    max-width: 560px;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+    margin-bottom: 24px;
+}
+
+/* Code and Copy button side by side */
+.code-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+/* The code itself: a black coupon box with a dashed edge */
+#referral-code {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    background-color: var(--color-bg);
+    border: 2px dashed var(--color-accent-soft);
+    border-radius: 4px;
+    padding: 12px 24px;
+}
+
+/* Copy button: same look as .button-link */
+.copy-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border: 1px solid var(--color-button, var(--color-primary));
+    border-radius: 8px;
+    background: var(--color-button, var(--color-primary));
+    color: var(--color-button-text, var(--color-surface));
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: filter 0.15s;
+}
+
+/* Slightly brighter on hover */
+.copy-button:hover {
+    filter: brightness(1.15);
+}
+
+/* Yellow ring for keyboard users */
+.copy-button:focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 2px;
+}
+
+
+/* ---------- 5. First steps checklist ---------- */
+
+/* No browser numbers or indent; cards in a 2 x 2 grid */
+.checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+/* Each step: a charcoal card with the icon beside the text */
+.checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background-color: var(--color-surface);
+    border-radius: 4px;
+    padding: 24px;
+}
+
+/* Step heading */
+.checklist-text h3 {
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+/* Step sentence in softer text */
+.checklist-text p {
+    margin: 0;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+}
+
+/* Icon size; line-height 1 lines it up with the heading */
+.checklist-icon {
+    font-size: 24px;
+    line-height: 1;
+}
+
+/* Each icon gets the shop's accent color for its position */
+.checklist-item:nth-child(1) .checklist-icon {
+    color: var(--color-accent-1);
+}
+
+.checklist-item:nth-child(2) .checklist-icon {
+    color: var(--color-accent-2);
+}
+
+.checklist-item:nth-child(3) .checklist-icon {
+    color: var(--color-accent-3);
+}
+
+/* No 4th accent set? Use the button color instead */
+.checklist-item:nth-child(4) .checklist-icon {
+    color: var(--color-accent-4, var(--color-button));
+}
+
+/* Platform links: stacked list, icon beside each handle */
+.platform-links {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    display: grid;
+    gap: 8px;
+}
+
+.platform-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.platform-links a:hover {
+    color: var(--color-accent-soft);
+}
+
+/* Hashtags: rounded pill chips that wrap */
+.hashtag-list {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hashtag-list li {
+    background-color: var(--color-bg);
+    border: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Action links in the cards (Read the rules, Join our Discord) */
+.step-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: var(--color-accent-soft);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Get the arrow ready to slide */
+.step-link .bi-arrow-right {
+    transition: transform 0.15s;
+}
+
+/* Arrow nudges right on hover */
+.step-link:hover .bi-arrow-right {
+    transform: translateX(4px);
+}
+
+
+/* ---------- 6. Points table ---------- */
+
+/* Black table; cells share borders so lines stay single */
+.points-table {
+    width: 100%;
+    max-width: 560px;
+    border-collapse: collapse;
+    background-color: var(--color-bg);
+}
+
+/* Roomy cells with a faint line under each row */
+.points-table th, .points-table td {
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
+}
+
+/* Small, spaced-out, all-caps column headers */
+.points-table th {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+}
+
+/* Points column lines up on the right, like a receipt */
+.points-table th:last-child, .points-table td:last-child {
+    text-align: right;
+}
+
+/* Point values stand out in the accent color */
+.points-table td:last-child {
+    font-weight: 800;
+    color: var(--color-accent-soft);
+}
+
+/* "Sample values" note under the table */
+.points-note {
+    margin-top: 16px;
+    font-size: 14px;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+}
+
+
+/* ---------- 7. Closing band ---------- */
+
+/* Full-width band in the button color */
+.closing {
+    background: var(--color-button, var(--color-primary));
+}
+
+/* Heading and text on the left, button on the right */
+.closing-band {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        "title  button"
+        "text   button";
+    column-gap: var(--space-xl);
+    align-items: center;
+}
+
+/* Put each piece in its named spot */
+.closing-band h2 {
+    grid-area: title;
+}
+
+.closing-band > p {
+    grid-area: text;
+}
+
+.closing-band .button-link {
+    grid-area: button;
+}
+
+/* Heading on the band */
+.closing-band h2 {
+    margin-bottom: var(--space-xs);
+    font-size: 40px;
+    color: var(--color-button-text, var(--color-surface));
+}
+
+/* Text on the band */
+.closing-band p {
+    margin: 0;
+    color: color-mix(in srgb, var(--color-button-text, var(--color-surface)) 85%, transparent);
+}
+
+/* Button flips colors so it stands out on the band */
+.closing-band .button-link {
+    padding: 16px 28px;
+    border-color: var(--color-button-text, var(--color-surface));
+    background: var(--color-button-text, var(--color-surface));
+    color: var(--color-button, var(--color-primary));
+}
+
+/* Space between "Go to your portal" and the arrow */
+.closing-band .button-link i {
+    margin-left: 8px;
+}
+
+
+/* ---------- 8. Phones ---------- */
+
+@media screen and (max-width: 768px) {
+
+    /* Less space around each section */
+    .welcome-hero, .referral, .first-steps, .points, .closing {
+        padding: 48px 0;
+    }
+
+    /* Smaller headings */
+    .welcome-hero h1 {
+        font-size: 40px;
+    }
+
+    .section-title {
+        font-size: 28px;
+    }
+
+    /* Checklist cards stack in one column */
+    .checklist {
+        grid-template-columns: 1fr;
+    }
+
+    /* Copy button drops below the code if they don't fit side by side */
+    .code-row {
+        flex-wrap: wrap;
+    }
+
+    /* Closing band stacks: heading, text, then button */
+    .closing-band {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "title"
+            "text"
+            "button";
+        row-gap: 16px;
+    }
+
+    .closing-band h2 {
+        font-size: 28px;
+    }
+
+    /* Button keeps its natural width instead of stretching */
+    .closing-band .button-link {
+        justify-self: start;
+    }
+}

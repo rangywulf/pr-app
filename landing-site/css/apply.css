@@ -17,6 +17,7 @@
      3. Form layout
      4. Social accounts group (fieldset)
      5. Inputs, dropdown, and text box
+     5b. Yes/no questions
      6. Submit button
      7. Thank-you page (back link)
      8. Phones (768px)
@@ -89,7 +90,7 @@
     font-weight: var(--weight-semibold);
 }
 
-/* Hidden by apply.js (referral box until "A rep on the team" is picked) */
+/* Hidden by apply.js (referral box and "Which shops?" box) */
 .is-hidden {
     display: none;
 }
@@ -174,6 +175,48 @@
     outline: 2px solid var(--color-accent-soft);
     outline-offset: 2px;
     border-color: var(--color-accent-soft);
+}
+
+/* ==========================================================
+   5b. Yes/no questions
+   ========================================================== */
+
+/* No box around the question (browsers add one to every fieldset) */
+.radio-group {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Question text: same look as the field labels */
+.radio-group legend {
+    padding: 0;
+    margin-bottom: 8px;
+    color: var(--color-text, var(--color-primary));
+    font-size: 14px;
+    font-weight: var(--weight-semibold);
+}
+
+/* Yes and No side by side */
+.radio-options {
+    display: flex;
+    gap: 24px;
+}
+
+/* Circle and word together; the word is clickable too */
+.radio-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+/* Undo the text-box rules from section 5; picked circle uses the button color */
+.radio-options input {
+    width: auto;
+    padding: 0;
+    margin: 0;
+    accent-color: var(--color-button);
 }
 
 /* ==========================================================

@@ -70,6 +70,36 @@
                                 <input type="text" id="threads" name="threads" placeholder="@yourhandle">
                             </div>
                         </fieldset>
+                        <fieldset class="radio-group">
+                            <legend>Do you PR for any other shops?</legend>
+                            <div class="radio-options">
+                                <label>
+                                    <input type="radio" name="other_shops" value="yes" required>
+                                    Yes
+                                </label>
+                                <label>
+                                    <input type="radio" name="other_shops" value="no">
+                                    No
+                                </label>
+                            </div>
+                        </fieldset>
+                        <div id="shops-list-field" class="form-field">
+                            <label for="shop_list">Which shops?</label>
+                            <textarea id="shop_list" name="shop_list" rows="3" placeholder="List the shops you PR for"></textarea>
+                        </div>
+                        <fieldset class="radio-group">
+                            <legend>Have you bought from Hippie Goth Stickers before?</legend>
+                            <div class="radio-options">
+                                <label>
+                                    <input type="radio" name="bought_before" value="yes" required>
+                                    Yes
+                                </label>
+                                <label>
+                                    <input type="radio" name="bought_before" value="no">
+                                    No
+                                </label>
+                            </div>
+                        </fieldset>
                         <div class="form-field">
                             <label for="source">Where did you hear about us?</label>
                             <select id="source" name="source" required>
