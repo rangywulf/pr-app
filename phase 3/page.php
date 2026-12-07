@@ -5,6 +5,7 @@
         public $script = "";
         public $buttons = array("Overview" => "index.php",
                             "Reps" => "reps.php",
+                            "Applications" => "applications.php",
                             "Posts" => "posts.php",
                             "Redeem" => "redeem.php",
                             "Feedback" => "feedback.php");

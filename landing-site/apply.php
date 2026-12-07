@@ -25,11 +25,16 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
     $source = preg_replace("/[\t\r\n]+/", " ", $_POST["source"]);
     $referral = preg_replace("/[\t\r\n]+/", " ", $_POST["referral"]);
     $why = preg_replace("/[\t\r\n]+/", " ", $_POST["why"]);
+    
+    date_default_timezone_set('America/Denver');
+    $date = date('Y-m-d');
+    $status = "pending";
     $filepath = __DIR__ . "/data/applications.txt";
+
     $line = $name . "\t" . $email . "\t"
         . $instagram . "\t" . $tiktok . "\t" . $youtube . "\t" . $facebook . "\t" . $threads . "\t"
         . $otherShops . "\t" . $shopList . "\t" . $boughtBefore . "\t"
-        . $source . "\t" . $referral . "\t" . $why . "\n";
+        . $source . "\t" . $referral . "\t" . $why . "\t" . $date . "\t" . $status . "\n";
     $errorMessage = "";    
     
     try {

@@ -716,6 +716,79 @@ h3 {
     color: var(--color-text-muted);
 }
 
+/* ==================== APPLICATIONS ==================== */
+
+/* Tabs on the Applications page are links, so take away the underline */
+a.tab {
+    text-decoration: none;
+}
+
+/* Cards stack their contents so the buttons sit at the bottom, lined up across the row */
+.post-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.post-footer {
+    margin-top: auto;
+}
+
+/* Top of the card (name, email, handles): mint band that reaches the card's edges */
+.application-header {
+    background-color: var(--color-accent-soft);
+    margin: calc(var(--space-sm) * -1) calc(var(--space-sm) * -1) var(--space-sm);
+    padding: var(--space-sm);
+    border-radius: 10px 10px 0 0;
+}
+
+/* Social handles: deep teal row that wraps, just under the email */
+.post-body .application-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--space-sm);
+    margin-top: var(--space-xs);
+    font-size: var(--text-small);
+}
+
+.application-socials a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.application-socials a:hover {
+    text-decoration: underline;
+}
+
+/* Answers: label on the left, answer on the right */
+.application-details {
+    margin-bottom: var(--space-xs);
+}
+
+.post-body .application-details p {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: var(--space-xs);
+    margin-bottom: 4px;
+    font-size: var(--text-small);
+    color: var(--color-primary);
+}
+
+/* Labels: small and muted, so the answers stand out */
+.detail-label {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+}
+
+/* Why they want to rep: regular size, dark, so it reads like a quote */
+.application-why {
+    color: var(--color-primary);
+}
+
+/* Approve and Reject buttons sit on the right side of the card */
+.application-form {
+    margin-left: auto;
+}
+
 /* ==================== PHONES ==================== */
 @media screen and (max-width: 768px) {
 
