@@ -1,0 +1,118 @@
+/* Rules page only (shared header, footer, and eyebrow come from shop-base.css) */
+
+/* ---------- Page title ---------- */
+
+/* Space above the title; the gap below comes from the rules section */
+.rules-hero {
+    padding: 64px 0 0;
+}
+
+/* Title and rules share one centered column, so their left edges line up */
+.rules-content,
+.rules .container {
+    max-width: 720px;
+}
+
+.rules-content h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 16px;
+}
+
+/* Muted subtitle that follows any shop's text color */
+.hero-subtitle {
+    font-size: 20px;
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+    margin: 0;
+}
+
+/* ---------- Rules list ---------- */
+
+/* 40px between the subtitle and the first card, 64px under the last thing on the page */
+.rules {
+    padding: 40px 0 64px;
+}
+
+/* No browser numbers: the cards count themselves with a CSS counter */
+.rules-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    counter-reset: rule;
+}
+
+/* Each rule: a card with its number on the left */
+.rule-card {
+    counter-increment: rule;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    background-color: var(--color-surface);
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+/* The number: accent circle with page-colored text */
+.rule-card::before {
+    content: counter(rule);
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-bg);
+    font-weight: 800;
+}
+
+/* ---------- Back link ---------- */
+
+/* Accent link on its own line under the cards; the arrow slides left on hover */
+.back-link {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+    color: var(--color-accent-soft);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.back-link i {
+    transition: transform 0.2s;
+}
+
+.back-link:hover i {
+    transform: translateX(-4px);
+}
+
+/* ---------- Phones ---------- */
+
+@media screen and (max-width: 768px) {
+    .rules-hero {
+        padding-top: 48px;
+    }
+
+    .rules {
+        padding: 32px 0 48px;
+    }
+
+    .rules-content h1 {
+        font-size: 40px;
+    }
+
+    .hero-subtitle {
+        font-size: 18px;
+    }
+
+    .rule-card {
+        font-size: 16px;
+        padding: 16px;
+    }
+}

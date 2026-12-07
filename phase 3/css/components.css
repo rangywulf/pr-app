@@ -789,6 +789,132 @@ a.tab {
     margin-left: auto;
 }
 
+/* ==================== SETTINGS ==================== */
+
+/* Space between the settings cards */
+.settings-panel {
+    margin-bottom: var(--space-sm);
+}
+
+/* Fields stay a comfortable width instead of stretching across the card */
+.settings-panel .form-field {
+    max-width: 420px;
+}
+
+/* Small muted help line under a field */
+.field-hint {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+}
+
+/* Save button on the right, under the last card */
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Button color and accent color side by side */
+.color-row {
+    display: flex;
+    gap: var(--space-md);
+}
+
+/* Color pickers: a small swatch instead of a full-width box */
+.settings-panel .form-field input[type="color"] {
+    width: 64px;
+    height: 40px;
+    padding: 2px;
+    cursor: pointer;
+}
+
+/* Text boxes match the other fields and only stretch taller */
+.settings-panel .form-field textarea {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    padding: var(--space-xs);
+    border: 1px solid var(--color-text-muted);
+    border-radius: 6px;
+    resize: vertical;
+}
+
+/* Welcome message and rules get more room than the short fields */
+#welcome .form-field,
+#rules .form-field {
+    max-width: 640px;
+}
+
+/* Platform point boxes: 3 per row */
+.points-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 var(--space-sm);
+    max-width: 640px;
+    margin-top: var(--space-sm);
+}
+
+/* Platform icon sits a little apart from its name */
+.points-grid label i {
+    margin-right: 4px;
+}
+
+/* Each perk on one line: icon, title, then the wider short line */
+.perk-row {
+    display: grid;
+    grid-template-columns: 140px 200px 1fr;
+    gap: var(--space-sm);
+    max-width: 800px;
+    margin-top: var(--space-sm);
+}
+
+/* Perk fields fill their column instead of using the 420px limit */
+.perk-row .form-field {
+    max-width: none;
+    margin-bottom: 0;
+}
+
+/* Small headings inside a settings card */
+.settings-subtitle {
+    font-size: var(--text-card-title);
+    margin-top: var(--space-md);
+    margin-bottom: var(--space-xs);
+}
+
+/* Each platform on one line: name, handle, then the wider link box */
+.link-row {
+    display: grid;
+    grid-template-columns: 120px 200px 1fr;
+    gap: var(--space-sm);
+    align-items: center;
+    max-width: 800px;
+    margin-bottom: var(--space-xs);
+}
+
+/* Column labels above the platform rows */
+.link-row-header {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    margin-bottom: 4px;
+}
+
+/* Platform name with its icon */
+.link-platform {
+    color: var(--color-primary);
+}
+
+.link-platform i {
+    margin-right: 4px;
+}
+
+/* Handle and link boxes match the other fields */
+.link-row input {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    padding: var(--space-xs);
+    border: 1px solid var(--color-text-muted);
+    border-radius: 6px;
+}
+
 /* ==================== PHONES ==================== */
 @media screen and (max-width: 768px) {
 
