@@ -4,6 +4,53 @@
     $homepage->title = "Overview";
     $homepage->script = "overview.js";
 
+    require_once __DIR__."/db.php";
+    require_once __DIR__."/current-shop.php";
+
+    // This shop's reps
+    $repRows = fetchForShop($db, "SELECT reps.id, users.name, users.email, reps.status,
+        reps.discount_code AS discountCode, reps.pr_code AS prCode
+        FROM reps JOIN users ON reps.user_id = users.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Their posts
+    $postRows = fetchForShop($db, "SELECT posts.id, posts.rep_id AS repId, posts.platform,
+        posts.url, posts.status, DATE(posts.submitted_at) AS date,
+        posts.detected_by AS source, posts.points,
+        DATE(posts.reviewed_at) AS reviewedDate
+        FROM posts JOIN reps ON posts.rep_id = reps.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Their points history
+    $transactionRows = fetchForShop($db, "SELECT point_transactions.id,
+        point_transactions.rep_id AS repId, point_transactions.post_id AS postId,
+        point_transactions.amount, point_transactions.reason,
+        DATE(point_transactions.created_at) AS date
+        FROM point_transactions JOIN reps ON point_transactions.rep_id = reps.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // This shop's rewards (for reward names in the Redemption requests list)
+    $rewardRows = fetchForShop($db, "SELECT id, name, type, point_cost AS pointCost,
+        shopify_product_id AS shopifyProductId
+        FROM rewards WHERE shop_id = ?", $shopId);
+
+    // This shop's redemptions
+    $redemptionRows = fetchForShop($db, "SELECT redemption_requests.id,
+        redemption_requests.rep_id AS repId, redemption_requests.reward_id AS rewardId,
+        redemption_requests.points, redemption_requests.source, redemption_requests.note,
+        redemption_requests.status, DATE(redemption_requests.requested_at) AS date,
+        DATE(redemption_requests.reviewed_at) AS reviewedDate
+        FROM redemption_requests JOIN reps ON redemption_requests.rep_id = reps.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Hand the arrays to the page as JavaScript, in place of data.js
+    $homepage->data = "const reps = ".json_encode($repRows, JSON_HEX_TAG).";
+        const posts = ".json_encode($postRows, JSON_HEX_TAG).";
+        const transactions = ".json_encode($transactionRows, JSON_HEX_TAG).";
+        const rewards = ".json_encode($rewardRows, JSON_HEX_TAG).";
+        const redemptionRequests = ".json_encode($redemptionRows, JSON_HEX_TAG).";
+        const socialAccounts = [];";
+
     $homepage->content = '
     <!-- Page content: everything unique to Overview -->
     <main class="page-content">
@@ -48,11 +95,12 @@
                 <p class="panel-subtitle">Last 30 days</p>
                 <div class="tabs" id="chart-tabs">
                     <button type="button" class="tab active" data-platform="all">All</button>
-                    <button type="button" class="tab" data-platform="Instagram">Instagram</button>
-                    <button type="button" class="tab" data-platform="Facebook">Facebook</button>
-                    <button type="button" class="tab" data-platform="TikTok">TikTok</button>
-                    <button type="button" class="tab" data-platform="YouTube">YouTube</button>
-                    <button type="button" class="tab" data-platform="Substack">Substack</button>
+                    <button type="button" class="tab" data-platform="instagram">Instagram</button>
+                    <button type="button" class="tab" data-platform="facebook">Facebook</button>
+                    <button type="button" class="tab" data-platform="tiktok">TikTok</button>
+                    <button type="button" class="tab" data-platform="youtube">YouTube</button>
+                    <button type="button" class="tab" data-platform="threads">Threads</button>
+                    <button type="button" class="tab" data-platform="substack">Substack</button>
                 </div>
                 <div class="chart-box">
                     <canvas id="posts-chart" role="img" aria-label="Approved posts over time chart"></canvas>

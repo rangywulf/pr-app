@@ -78,29 +78,44 @@ function getRewardLabel(redemption) {
     return reward.name;
 }
 
-// Approves a pending post and gives the rep its points
-function approvePost(postId) {
+// Approves a pending post and gives the rep its points; returns true if the server saved it
+async function approvePost(postId) {
     const post = getPosts().find(post => post.id === postId);
     if (post === undefined || post.status !== "pending") {
-        return;
+        return false;
+    }
+    const reply = await sendPostAction({ action: "approve", postId: postId });
+    if (reply.ok === false) {
+        return false;
     }
     updatePostStatus(postId, "approved");
     addTransaction(post.repId, postId, post.points, "Post logged");
+    return true;
 }
 
-// Rejects a pending post (no points)
-function rejectPost(postId) {
+// Rejects a pending post (no points); returns true if the server saved it
+async function rejectPost(postId) {
     const post = getPosts().find(post => post.id === postId);
     if (post === undefined || post.status !== "pending") {
-        return;
+        return false;
+    }
+    const reply = await sendPostAction({ action: "reject", postId: postId });
+    if (reply.ok === false) {
+        return false;
     }
     updatePostStatus(postId, "rejected");
+    return true;
 }
 
-// Adds a post from the shop owner: approved right away, with points
-function addOwnerPost(repId, platform, url, date, points) {
-    const newId = addPost(repId, platform, url, "approved", date, "owner", points);
+// Adds a post from the shop owner: approved right away, with points; returns true if the server saved it
+async function addOwnerPost(repId, platform, url, date, points) {
+    const reply = await sendPostAction({ action: "add", repId: repId, platform: platform, url: url, date: date, points: points });
+    if (reply.ok === false) {
+        return false;
+    }
+    const newId = addPost(repId, platform.toLowerCase(), url, "approved", date, "owner", points, reply.postId);
     addTransaction(repId, newId, points, "Post logged by owner");
+    return true;
 }
 
 // Takes points from a rep for a redemption; returns false if they don't have enough
@@ -112,51 +127,65 @@ function redeemPoints(repId, points, reason) {
     return true; 
 }
 
-// Approves a pending redemption and takes the rep's points; returns false if it can't
-function approveRedemption(redemptionId) {
+// Approves a pending redemption and takes the rep's points; returns true if the server saved it
+async function approveRedemption(redemptionId) {
     const redemption = getRedemptionRequests().find(redemption => redemption.id === redemptionId);
     if (redemption === undefined || redemption.status !== "pending") {
         return false;
     }
-    const reason = `Redeemed: ${getRewardLabel(redemption)}`;
-    const worked = redeemPoints(redemption.repId, redemption.points, reason);
-    if (worked === false) {
+    if (calculateBalance(redemption.repId) < redemption.points) {
         return false;
     }
+    const reply = await sendRedeemAction({ action: "approve", redemptionId: redemptionId });
+    if (reply.ok === false) {
+        return false;
+    }
+    addTransaction(redemption.repId, null, -redemption.points, `Redeemed: ${getRewardLabel(redemption)}`);
     updateRedemptionStatus(redemptionId, "approved");
     return true;
 }
 
-// Rejects a pending redemption
-function rejectRedemption(redemptionId) {
+// Rejects a pending redemption; returns true if the server saved it
+async function rejectRedemption(redemptionId) {
     const redemption = getRedemptionRequests().find(redemption => redemption.id === redemptionId);
     if (redemption === undefined || redemption.status !== "pending") {
-        return;
+        return false;
+    }
+    const reply = await sendRedeemAction({ action: "reject", redemptionId: redemptionId });
+    if (reply.ok === false) {
+        return false;
     }
     updateRedemptionStatus(redemptionId, "rejected");
+    return true;
 }
 
-// Reverses an approved redemption by giving the points back; returns false if it can't
-function reverseRedemption(redemptionId) {
+// Reverses an approved redemption by giving the points back; returns true if the server saved it
+async function reverseRedemption(redemptionId) {
     const redemption = getRedemptionRequests().find(redemption => redemption.id === redemptionId);
     if (redemption === undefined || redemption.status !== "approved") {
         return false;
     }
-    const reason = `Reversed: ${getRewardLabel(redemption)}`;
-    addTransaction(redemption.repId, -1, redemption.points, reason);
+    const reply = await sendRedeemAction({ action: "refund", redemptionId: redemptionId });
+    if (reply.ok === false) {
+        return false;
+    }
+    addTransaction(redemption.repId, null, redemption.points, `Reversed: ${getRewardLabel(redemption)}`);
     updateRedemptionStatus(redemptionId, "reversed");
     return true;
 }
 
-// Owner redeems a rep's points by hand, approved right away; returns false if they don't have enough available
-function redeemManually(repId, rewardId, points, note) {
+// Owner redeems a rep's points by hand, approved right away; returns true if the server saved it
+async function redeemManually(repId, rewardId, points, note) {
     if (calculateAvailable(repId) < points) {
         return false;
     }
-    const newId = addRedemption(repId, rewardId, points, "manual", note, "approved", null);
+    const reply = await sendRedeemAction({ action: "redeem", repId: repId, rewardId: rewardId, points: points, note: note });
+    if (reply.ok === false) {
+        return false;
+    }
+    const newId = addRedemption(repId, rewardId, points, "manual", note, "approved", null, reply.redemptionId);
     const redemption = getRedemptionRequests().find(redemption => redemption.id === newId);
-    const reason = `Redeemed: ${getRewardLabel(redemption)}`;
-    redeemPoints(repId, points, reason);
+    addTransaction(repId, null, -points, `Redeemed: ${getRewardLabel(redemption)}`);
     return true;
 }
 

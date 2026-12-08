@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 08, 2026 at 04:13 AM
+-- Generation Time: Dec 08, 2026 at 05:43 AM
 -- Server version: 5.7.24
 -- PHP Version: 8.5.12
 
@@ -79,7 +79,7 @@ CREATE TABLE `point_transactions` (
   `post_id` int(11) DEFAULT NULL,
   `amount` int(11) DEFAULT NULL,
   `reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -91,13 +91,15 @@ CREATE TABLE `point_transactions` (
 CREATE TABLE `posts` (
   `id` int(11) NOT NULL,
   `rep_id` int(11) NOT NULL,
-  `social_account_id` int(11) NOT NULL,
-  `platform` enum('youtube','tiktok','instagram','facebook','substack') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `social_account_id` int(11) DEFAULT NULL,
+  `platform` enum('youtube','tiktok','instagram','facebook','threads','substack') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `url` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `points` int(11) NOT NULL DEFAULT '10',
   `detected_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `status` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `rejection_reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `submitted_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  `submitted_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `reviewed_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -109,10 +111,13 @@ CREATE TABLE `posts` (
 CREATE TABLE `redemption_requests` (
   `id` int(11) NOT NULL,
   `rep_id` int(11) NOT NULL,
+  `reward_id` int(11) DEFAULT NULL,
   `points` int(11) NOT NULL,
+  `source` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'request',
+  `note` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `redemption_type` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `status` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
-  `requested_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `requested_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `reviewed_by_user_id` int(11) DEFAULT NULL,
   `reviewed_at` timestamp NULL DEFAULT NULL,
   `point_transaction_id` int(11) DEFAULT NULL
@@ -133,6 +138,22 @@ CREATE TABLE `reps` (
   `referral_code` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `joined_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `rewards`
+--
+
+CREATE TABLE `rewards` (
+  `id` int(11) NOT NULL,
+  `shop_id` int(11) NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `point_cost` int(11) NOT NULL,
+  `shopify_product_id` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -229,7 +250,8 @@ ALTER TABLE `redemption_requests`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `point_transaction_id` (`point_transaction_id`),
   ADD KEY `rep_id` (`rep_id`),
-  ADD KEY `reviewed_by_user_id` (`reviewed_by_user_id`);
+  ADD KEY `reviewed_by_user_id` (`reviewed_by_user_id`),
+  ADD KEY `reward_id` (`reward_id`);
 
 --
 -- Indexes for table `reps`
@@ -240,6 +262,13 @@ ALTER TABLE `reps`
   ADD UNIQUE KEY `discount_code` (`discount_code`),
   ADD UNIQUE KEY `referral_code` (`referral_code`),
   ADD KEY `user_id` (`user_id`),
+  ADD KEY `shop_id` (`shop_id`);
+
+--
+-- Indexes for table `rewards`
+--
+ALTER TABLE `rewards`
+  ADD PRIMARY KEY (`id`),
   ADD KEY `shop_id` (`shop_id`);
 
 --
@@ -306,6 +335,12 @@ ALTER TABLE `reps`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `rewards`
+--
+ALTER TABLE `rewards`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `shops`
 --
 ALTER TABLE `shops`
@@ -362,7 +397,8 @@ ALTER TABLE `posts`
 ALTER TABLE `redemption_requests`
   ADD CONSTRAINT `redemption_requests_ibfk_1` FOREIGN KEY (`rep_id`) REFERENCES `reps` (`id`),
   ADD CONSTRAINT `redemption_requests_ibfk_2` FOREIGN KEY (`reviewed_by_user_id`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `redemption_requests_ibfk_3` FOREIGN KEY (`point_transaction_id`) REFERENCES `point_transactions` (`id`);
+  ADD CONSTRAINT `redemption_requests_ibfk_3` FOREIGN KEY (`point_transaction_id`) REFERENCES `point_transactions` (`id`),
+  ADD CONSTRAINT `redemption_requests_ibfk_4` FOREIGN KEY (`reward_id`) REFERENCES `rewards` (`id`);
 
 --
 -- Constraints for table `reps`
@@ -370,6 +406,12 @@ ALTER TABLE `redemption_requests`
 ALTER TABLE `reps`
   ADD CONSTRAINT `reps_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `reps_ibfk_2` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`);
+
+--
+-- Constraints for table `rewards`
+--
+ALTER TABLE `rewards`
+  ADD CONSTRAINT `rewards_ibfk_1` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`);
 
 --
 -- Constraints for table `shops`

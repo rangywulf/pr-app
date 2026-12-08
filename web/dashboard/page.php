@@ -3,6 +3,7 @@
         public $title = "Shiver";
         public $content = "";
         public $script = "";
+        public $data = "";
         public $buttons = array("Overview" => "index.php",
                             "Reps" => "reps.php",
                             "Applications" => "applications.php",
@@ -13,6 +14,13 @@
         
         public function __set($name, $value) {
             $this->$name = $value;
+        }
+
+        // Writes a script tag with the file's last-saved time on the end,
+        // so every browser loads a fresh copy whenever the file changes
+        public function ScriptTag($file) {
+            $version = filemtime(__DIR__."/js/".$file);
+            echo '<script src="js/'.$file.'?v='.$version.'" defer></script>';
         }
 
         public function Display() {
@@ -49,11 +57,18 @@
 
                 <!-- Chart library and scripts -->
                 <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-                <script src="js/data.js" defer></script>
-                <script src="js/data-access.js" defer></script>
-                <script src="js/logic.js" defer></script>
-                <script src="js/ui.js" defer></script>
-                <?php if ($this->script !== ""): ?><script src="js/<?php echo $this->script; ?>" defer></script><?php endif; ?>
+                <?php if ($this->data !== ""): ?>
+                    <!-- Real data from the database -->
+                    <script><?php echo $this->data; ?></script>
+                <?php else: ?>
+                    <!-- Fake sample data (pages not connected to the database yet) -->
+                    <?php $this->ScriptTag("data.js"); ?>
+                <?php endif; ?>
+                
+                <?php $this->ScriptTag("data-access.js"); ?>
+                <?php $this->ScriptTag("logic.js"); ?>
+                <?php $this->ScriptTag("ui.js"); ?>
+                <?php if ($this->script !== "") { $this->ScriptTag($this->script); } ?>
             </head>
 
             <body>

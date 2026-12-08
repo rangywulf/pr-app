@@ -120,8 +120,8 @@ function addTransaction(repId, postId, amount, reason) {
 }
 
 // Adds a new redemption and returns its id (get's today's reviewed date unless it's pending)
-function addRedemption(repId, rewardId, points, source, note, status, date) {
-    const newId = redemptionRequests.length + 1;
+function addRedemption(repId, rewardId, points, source, note, status, date, id) {
+    const newId = id ?? redemptionRequests.length + 1;
     let reviewedDate = null;
     if (status !== "pending") {
         reviewedDate = new Date().toLocaleDateString("en-CA");
@@ -131,8 +131,8 @@ function addRedemption(repId, rewardId, points, source, note, status, date) {
 }
 
 // Adds a new post and returns its id (gets today's reviewed date unless it's pending)
-function addPost(repId, platform, url, status, date, source, points) {
-    const newId = posts.length + 1;
+function addPost(repId, platform, url, status, date, source, points, id) {
+    const newId = id ?? posts.length + 1;
     let reviewedDate = null;
     if (status !== "pending") {
         reviewedDate = new Date().toLocaleDateString("en-CA");
@@ -154,4 +154,24 @@ function addInvitedRep(name, email) {
     const prCode = `${firstName}10`;
     const discountCode = `${firstName}30`;
     return addRep(name, email, "invited", discountCode, prCode);
+}
+
+// Sends a post action (approve, reject, or add) to the server and returns its reply, like { ok: true }
+async function sendPostAction(details) {
+    const response = await fetch("post-actions.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(details)
+    });
+    return await response.json();
+}
+
+// Sends a redemption action (approve, reject, refund, or redeem) to the server and returns its reply
+async function sendRedeemAction(details) {
+    const response = await fetch("redeem-actions.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(details)
+    });
+    return await response.json();
 }

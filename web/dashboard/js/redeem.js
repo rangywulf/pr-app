@@ -200,8 +200,8 @@ function setUpConfirmModal() {
     document.getElementById("confirm-cancel").addEventListener("click", function () {
         modal.close();
     });
-    document.getElementById("confirm-ok").addEventListener("click", function () {
-        confirmAction();
+    document.getElementById("confirm-ok").addEventListener("click", async function () {
+        await confirmAction();
         modal.close();
         refreshPage();
     });
@@ -221,8 +221,8 @@ function setUpCardButtons() {
         const reward = getRewardLabel(redemption);
 
         if (event.target.classList.contains("approve-button")) {
-            openConfirm(`Approve ${reward} for ${repName}?`, `${redemption.points} pts will come out of their balance`, "Approve", function () {
-                if (approveRedemption(redemptionId)) {
+            openConfirm(`Approve ${reward} for ${repName}?`, `${redemption.points} pts will come out of their balance`, "Approve", async function () {
+                if (await approveRedemption(redemptionId)) {
                     showToast("Redemption approved");
                 } else {
                     showToast(`${repName} doesn't have enough points`);
@@ -230,9 +230,12 @@ function setUpCardButtons() {
             });
         }
         else if (event.target.classList.contains("reject-button")) {
-            openConfirm(`Reject ${reward} for ${repName}?`, "No points will be taken", "Reject", function () {
-                rejectRedemption(redemptionId);
-                showToast("Redemption rejected");
+            openConfirm(`Reject ${reward} for ${repName}?`, "No points will be taken", "Reject", async function () {
+                if (await rejectRedemption(redemptionId)) {
+                    showToast("Redemption rejected");
+                } else {
+                    showToast("Couldn't reject that request");
+                }
             });
         }
     });
@@ -248,9 +251,12 @@ function setUpRefundButtons() {
         const redemptionId = Number(event.target.dataset.id);
         const redemption = getRedemptionRequests().find(redemption => redemption.id === redemptionId);
         const repName = getRepById(redemption.repId).name;
-        openConfirm(`Refund ${redemption.points} pts to ${repName}?`, "The points go back to their balance", "Refund", function () {
-            reverseRedemption(redemptionId);
-            showToast("Points refunded");
+        openConfirm(`Refund ${redemption.points} pts to ${repName}?`, "The points go back to their balance", "Refund", async function () {
+            if (await reverseRedemption(redemptionId)) {
+                showToast("Points refunded");
+            } else {
+                showToast("Couldn't refund that redemption");
+            }
         });
     });
 }
@@ -304,7 +310,7 @@ function setUpRedeemForm() {
     const form = document.getElementById("redeem-form");
     const modal = document.getElementById("redeem-modal");
 
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const repId = Number(document.getElementById("redeem-rep").value);
         const rewardValue = document.getElementById("redeem-reward").value;
@@ -322,7 +328,7 @@ function setUpRedeemForm() {
         }
 
         // Stop if the rep can't afford it, and leave the popup open
-        if (!redeemManually(repId, rewardId, points, note)) {
+        if (!(await redeemManually(repId, rewardId, points, note))) {
             document.getElementById("redeem-error").textContent = "Not enough points available";
             return;
         }

@@ -85,10 +85,14 @@ function fillPanelHistory(rep) {
     for (const t of history) {
         const shortDate = new Date(`${t.date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
         const item = document.createElement("li");
-        if (t.amount > 0) {
+        // Points from a post link to that post; anything else (redemptions, refunds) shows its reason
+        const post = getPosts().find(p => p.id === t.postId);
+        if (t.amount > 0 && post !== undefined) {
             item.className = "history-earned";
-            const post = getPosts().find(p => p.id === t.postId);
             item.innerHTML = `<span class="history-date">${shortDate}</span> <a href="${post.url}">${post.platform} post</a> <span class="history-amount">+${t.amount}</span>`;
+        } else if (t.amount > 0) {
+            item.className = "history-earned";
+            item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${t.reason}</span> <span class="history-amount">+${t.amount}</span>`;
         } else {
             item.className = "history-redeemed";
             item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${t.reason}</span> <span class="history-amount">${t.amount}</span>`;

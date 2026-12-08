@@ -118,18 +118,26 @@ function setUpTabs() {
 // One click listener for all the Approve and Reject buttons on the cards
 function setUpCardButtons() {
     const grid = document.getElementById("posts-list");
-    grid.addEventListener("click", function (event) {
+    grid.addEventListener("click", async function (event) {
         const card = event.target.closest(".post-card");
         if (card === null) {
             return;
         }
         const postId = Number(card.dataset.id);
         if (event.target.classList.contains("approve-button")) {
-            approvePost(postId);
+            const saved = await approvePost(postId);
+            if (saved === false) {
+                showToast("Couldn't approve that post");
+                return;
+            }
             showToast("Post approved");
         }
         else if (event.target.classList.contains("reject-button")) {
-            rejectPost(postId);
+            const saved = await rejectPost(postId);
+            if (saved === false) {
+                showToast("Couldn't reject that post");
+                return;
+            }
             showToast("Post rejected");
         } else {
             return;
@@ -173,14 +181,18 @@ function fillRepOptions() {
 function setUpAddPostForm() {
     const form = document.getElementById("add-post-form");
     const modal = document.getElementById("add-post-modal");
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const repId = Number(document.getElementById("new-post-rep").value);
         const platform = document.getElementById("new-post-platform").value;
         const url = document.getElementById("new-post-link").value;
         const date = document.getElementById("new-post-date").value;
         const points = Number(document.getElementById("new-post-points").value);
-        addOwnerPost(repId, platform, url, date, points);
+        const saved = await addOwnerPost(repId, platform, url, date, points);
+        if (saved === false) {
+            showToast("Couldn't add that post");
+            return;
+        }
         modal.close();
         updateCards();
         showToast("Post added");
@@ -215,15 +227,19 @@ function setUpApproveAll() {
         confirmModal.close();
     });
 
-    approveButton.addEventListener("click", function () {
+    approveButton.addEventListener("click", async function () {
         const pendingPosts = getPostsByStatus("pending");
+        let approvedCount = 0;
         for (const post of pendingPosts) {
-            approvePost(post.id);
+            const saved = await approvePost(post.id);
+            if (saved) {
+                approvedCount++;
+            }
         }
         confirmModal.close();
         updateCards();
         fillPendingCount();
-        showToast(`${pendingPosts.length} ${getPostWord(pendingPosts.length)} approved`);
+        showToast(`${approvedCount} ${getPostWord(approvedCount)} approved`);
     });
 }
 

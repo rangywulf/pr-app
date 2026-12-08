@@ -21,7 +21,38 @@
 
     $postspage = new PostsPage();
     $postspage->title = "Posts";
-    $postspage->script = "posts.js";    
+    $postspage->script = "posts.js";
+    
+    require_once __DIR__."/db.php";
+    require_once __DIR__."/current-shop.php";
+
+    // This shop's reps (each post card shows its rep's name)
+    $repRows = fetchForShop($db, "SELECT reps.id, users.name, users.email, reps.status,
+        reps.discount_code AS discountCode, reps.pr_code AS prCode
+        FROM reps JOIN users ON reps.user_id = users.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // This shop's posts, shaped like the posts array in data.js
+    $postRows = fetchForShop($db, "SELECT posts.id, posts.rep_id AS repId, posts.platform,
+        posts.url, posts.status, DATE(posts.submitted_at) AS date,
+        posts.detected_by AS source, posts.points,
+        DATE(posts.reviewed_at) AS reviewedDate
+        FROM posts JOIN reps ON posts.rep_id = reps.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Their points history (approving a post adds to it)
+    $transactionRows = fetchForShop($db, "SELECT point_transactions.id,
+        point_transactions.rep_id AS repId, point_transactions.post_id AS postId,
+        point_transactions.amount, point_transactions.reason,
+        DATE(point_transactions.created_at) AS date
+        FROM point_transactions JOIN reps ON point_transactions.rep_id = reps.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Hand the arrays to the page as JavaScript, in place of data.js
+    $postspage->data = "const reps = ".json_encode($repRows, JSON_HEX_TAG).";
+        const posts = ".json_encode($postRows, JSON_HEX_TAG).";
+        const transactions = ".json_encode($transactionRows, JSON_HEX_TAG).";
+        const socialAccounts = [];";
 
     $postspage->heading = '
     <!-- Page content: everything unique to Posts -->

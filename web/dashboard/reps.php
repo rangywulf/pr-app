@@ -5,6 +5,41 @@
     $repspage->script = "reps.js";
 
     require_once __DIR__."/db.php";
+    require_once __DIR__."/current-shop.php";
+
+    // This shop's reps, shaped like the reps array in data.js
+    $repRows = fetchForShop($db, "SELECT reps.id, users.name, users.email, reps.status,
+        reps.discount_code AS discountCode, reps.pr_code AS prCode
+        FROM reps JOIN users ON reps.user_id = users.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Their social accounts (accounts belong to a user, so match them to the rep through user_id)
+    $accountRows = fetchForShop($db, "SELECT social_accounts.id, reps.id AS repId,
+        social_accounts.platform, social_accounts.handle,
+        COALESCE(social_accounts.profile_url, '') AS url
+        FROM social_accounts JOIN reps ON reps.user_id = social_accounts.user_id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Their posts
+    $postRows = fetchForShop($db, "SELECT posts.id, posts.rep_id AS repId, posts.platform,
+        posts.url, posts.status, DATE(posts.submitted_at) AS date
+        FROM posts JOIN reps ON posts.rep_id = reps.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Their points history (earned and redeemed)
+    $transactionRows = fetchForShop($db, "SELECT point_transactions.id,
+        point_transactions.rep_id AS repId, point_transactions.post_id AS postId,
+        point_transactions.amount, point_transactions.reason,
+        DATE(point_transactions.created_at) AS date
+        FROM point_transactions JOIN reps ON point_transactions.rep_id = reps.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Hand all 4 arrays to the page as JavaScript, in place of data.js
+    $repspage->data = "const reps = ".json_encode($repRows, JSON_HEX_TAG).";
+        const socialAccounts = ".json_encode($accountRows, JSON_HEX_TAG).";
+        const posts = ".json_encode($postRows, JSON_HEX_TAG).";
+        const transactions = ".json_encode($transactionRows, JSON_HEX_TAG).";";
+
     $search = trim($_GET['search'] ?? '');
     $results = '';
     if ($search !== '') {

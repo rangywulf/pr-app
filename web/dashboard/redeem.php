@@ -3,6 +3,44 @@
     $redeempage = new Page();
     $redeempage->title = "Redeem";
     $redeempage->script = "redeem.js";
+    require_once __DIR__."/db.php";
+    require_once __DIR__."/current-shop.php";
+
+    // This shop's reps (cards show each rep's name)
+    $repRows = fetchForShop($db, "SELECT reps.id, users.name, users.email, reps.status,
+        reps.discount_code AS discountCode, reps.pr_code AS prCode
+        FROM reps JOIN users ON reps.user_id = users.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Their points history (balances are added up from this)
+    $transactionRows = fetchForShop($db, "SELECT point_transactions.id,
+        point_transactions.rep_id AS repId, point_transactions.post_id AS postId,
+        point_transactions.amount, point_transactions.reason,
+        DATE(point_transactions.created_at) AS date
+        FROM point_transactions JOIN reps ON point_transactions.rep_id = reps.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // This shop's rewards, shaped like the rewards array in data.js
+    $rewardRows = fetchForShop($db, "SELECT id, name, type, point_cost AS pointCost,
+        shopify_product_id AS shopifyProductId
+        FROM rewards WHERE shop_id = ?", $shopId);
+
+    // This shop's redemptions, shaped like the redemptionRequests array in data.js
+    $redemptionRows = fetchForShop($db, "SELECT redemption_requests.id,
+        redemption_requests.rep_id AS repId, redemption_requests.reward_id AS rewardId,
+        redemption_requests.points, redemption_requests.source, redemption_requests.note,
+        redemption_requests.status, DATE(redemption_requests.requested_at) AS date,
+        DATE(redemption_requests.reviewed_at) AS reviewedDate
+        FROM redemption_requests JOIN reps ON redemption_requests.rep_id = reps.id
+        WHERE reps.shop_id = ?", $shopId);
+
+    // Hand the arrays to the page as JavaScript, in place of data.js
+    $redeempage->data = "const reps = ".json_encode($repRows, JSON_HEX_TAG).";
+        const transactions = ".json_encode($transactionRows, JSON_HEX_TAG).";
+        const rewards = ".json_encode($rewardRows, JSON_HEX_TAG).";
+        const redemptionRequests = ".json_encode($redemptionRows, JSON_HEX_TAG).";
+        const posts = [];
+        const socialAccounts = [];";
 
     $redeempage->content = '
     <!-- Page content: Everything unique to Redeem -->
