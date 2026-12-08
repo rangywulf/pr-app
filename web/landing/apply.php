@@ -1,6 +1,7 @@
 <?php
-// While building: show every error on the page instead of a blank screen 
-ini_set('display_errors', 1); // print errors in the browser
+// Live site: hide error details from visitors (flip display_errors to 1 while debugging)
+ini_set('display_errors', 0); // don't print errors in the browser
+ini_set('log_errors', 1); // save them to PHP's error log instead
 error_reporting(E_ALL); // report every kind of error, even small warnings
 
     if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -11,19 +12,60 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
     require_once __DIR__."/../dashboard/db.php";
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-    $name = preg_replace("/[\t\r\n]+/", " ", $_POST["name"]);
-    $email = preg_replace("/[\t\r\n]+/", " ", $_POST["email"]);
-    $instagram = preg_replace("/[\t\r\n]+/", " ", $_POST["instagram"]);
-    $tiktok = preg_replace("/[\t\r\n]+/", " ", $_POST["tiktok"]);
-    $youtube = preg_replace("/[\t\r\n]+/", " ", $_POST["youtube"]);
-    $facebook = preg_replace("/[\t\r\n]+/", " ", $_POST["facebook"]);
-    $threads = preg_replace("/[\t\r\n]+/", " ", $_POST["threads"]);
-    $otherShops = preg_replace("/[\t\r\n]+/", " ", $_POST["other_shops"]);
-    $shopList = preg_replace("/[\t\r\n]+/", " ", $_POST["shop_list"]);
-    $boughtBefore = preg_replace("/[\t\r\n]+/", " ", $_POST["bought_before"]);
-    $source = preg_replace("/[\t\r\n]+/", " ", $_POST["source"]);
-    $referral = preg_replace("/[\t\r\n]+/", " ", $_POST["referral"]);
-    $why = preg_replace("/[\t\r\n]+/", " ", $_POST["why"]);
+    // Clean one form field: handle a missing field, remove tabs/newlines, trim spaces
+    function cleanField($fieldName) {
+        // If the field wasn't sent at all, use an empty string instead of crashing
+        $value = $_POST[$fieldName] ?? "";
+        // Swap tabs and line breaks for a single space (same as before)
+        $value = preg_replace("/[\t\r\n]+/", " ", $value);
+        // Remove extra spaces from the start and end
+        return trim($value);
+    }
+
+    $name         = cleanField("name");
+    $email        = cleanField("email");
+    $instagram    = cleanField("instagram");
+    $tiktok       = cleanField("tiktok");
+    $youtube      = cleanField("youtube");
+    $facebook     = cleanField("facebook");
+    $threads      = cleanField("threads");
+    $otherShops   = cleanField("other_shops");
+    $shopList     = cleanField("shop_list");
+    $boughtBefore = cleanField("bought_before");
+    $source       = cleanField("source");
+    $referral     = cleanField("referral");
+    $why          = cleanField("why");
+
+    // Collect any problems here; empty list = everything is OK
+    $errors = [];
+
+    // Required fields: trim() already turned "   " into "", so this catches blank answers
+    if ($name === "") {
+        $errors[] = "Please enter your name.";
+    }
+    if ($why === "") {
+        $errors[] = "Please tell us why you want to join.";
+    }
+
+    // Email must be filled in AND look like a real email address
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = "Please enter a valid email address.";
+    }
+
+    //Allowlist: the only answers these questions are allowed to have
+    $allowedYesNo = ["yes", "no"];
+    $allowedSources = ["instagram", "tiktok", "facebook", "youtube", "threads", "rep", "website", "other"];
+
+    // in_array(value, list, true) = "is this value in the list?" (true = exact match)
+    if (!in_array($otherShops, $allowedYesNo, true)) {
+        $errors[] = "Please answer whether you PR for other shops.";
+    }
+    if (!in_array($boughtBefore, $allowedYesNo, true)) {
+        $errors[] = "Please answer whether you've bought from us before.";
+    }
+    if (!in_array($source, $allowedSources, true)) {
+        $errors[] = "Please choose where you heard about us.";
+    }
 
     // turn the yes/no answers into 1/0 for the database
     $otherShopsValue = ($otherShops === "yes") ? 1: 0;
@@ -32,22 +74,27 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
     // Which shop this form belongs to (Hippie goth stickers)
     $shopId = 6;
     $errorMessage = "";
-        
-    try {
-        // Save the application as a new row (the id and submitted_at fill in on their own)
-        $query = "INSERT INTO applications
-            (shop_id, name, email, instagram, tiktok, youtube, facebook, threads,
-            other_shops, shop_list, bought_before, source, referral_code_used, why_join, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')";
-        $stmt = $db->prepare($query);
-        $stmt->bind_param('isssssssisisss', $shopId, $name, $email, $instagram, $tiktok,
-            $youtube, $facebook, $threads, $otherShopsValue, $shopList, $boughtBeforeValue,
-            $source, $referral, $why);
-        $stmt->execute();
-    }
+    
+    if (count($errors) === 0) {
+        try {
+            // Save the application as a new row (the id and submitted_at fill in on their own)
+            $query = "INSERT INTO applications
+                (shop_id, name, email, instagram, tiktok, youtube, facebook, threads,
+                other_shops, shop_list, bought_before, source, referral_code_used, why_join, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')";
+            $stmt = $db->prepare($query);
+            $stmt->bind_param('isssssssisisss', $shopId, $name, $email, $instagram, $tiktok,
+                $youtube, $facebook, $threads, $otherShopsValue, $shopList, $boughtBeforeValue,
+                $source, $referral, $why);
+            $stmt->execute();
+        }
 
-    catch (mysqli_sql_exception $e) {
-        $errorMessage = "Sorry, we couldn't save your application. Please try again later.";
+        catch (mysqli_sql_exception $e) {
+            $errorMessage = "Sorry, we couldn't save your application. Please try again later.";
+        } 
+    } else {
+        // Something failed: join all the error messages into one line to show the user
+        $errorMessage = implode(" ", $errors);
     }
 ?>
 
@@ -87,6 +134,10 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
                     <?php if ($errorMessage != "") { ?>
                         <h1>Something went wrong</h1>
                         <p><?php echo htmlspecialchars($errorMessage); ?></p>
+                        <!-- Go back to the form --> 
+                        <a class="back-link" href="apply.html" onclick="history.back(); return false;">
+                            <i class="bi bi-arrow-left"></i>Back to the form 
+                        </a>                    
                     <?php } else { ?>
                         <p class="eyebrow">You're in the queue</p>
                         <h1>Thanks, <?php echo htmlspecialchars($name); ?>! 🖤</h1>
