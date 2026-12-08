@@ -4,6 +4,31 @@
     $repspage->title = "Reps";
     $repspage->script = "reps.js";
 
+    require_once __DIR__."/db.php";
+    $search = trim($_GET['search'] ?? '');
+    $results = '';
+    if ($search !== '') {
+        $query = "SELECT users.name, users.email, reps.pr_code FROM reps JOIN users ON reps.user_id = users.id WHERE users.name LIKE ?";
+        $stmt = $db->prepare($query);
+        $like = "%".$search."%";
+        $stmt->bind_param('s',  $like);
+        $stmt->execute();
+        $rows = $stmt->get_result();
+        $results.='<div class="panel">';
+        $results.='<h2>Search results</h2>';
+        $results.='<table class="data-table">';
+        $results.='<tr><th>Rep</th><th>Email</th><th>PR code</th></tr>';
+        while ($row = $rows->fetch_assoc()) {
+            $results.='<tr>';
+            $results.='<td>'.htmlspecialchars($row['name']).'</td>';
+            $results.='<td>'.htmlspecialchars($row['email']).'</td>';
+            $results.='<td>'.htmlspecialchars($row['pr_code']).'</td>';
+            $results.='</tr>';
+        }
+        $results.='</table>';
+        $results.='</div>';
+    }
+
     $repspage->content = '
     <!-- Page content: everything unique to Reps -->
     <main class="page-content">
@@ -27,14 +52,15 @@
         </div>
 
         <!-- Search and sort -->
-        <div class="toolbar">
-            <input type="search" id="rep-search" class="search-input" placeholder="Search reps"
+        <form class="toolbar" method="get" action="reps.php">
+            <input type="search" id="rep-search" class="search-input" name="search" placeholder="Search reps"
                 aria-label="Search reps">
             <select id="rep-sort" class="sort-select" aria-label="Sort reps">
                 <option value="name">Sort: Name (A to Z)</option>
                 <option value="points">Sort: Most points</option>
             </select>
-        </div>
+        </form>
+        '.$results.'
 
         <!-- Reps table, rows filled in by reps.js -->
         <div class="panel">

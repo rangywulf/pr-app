@@ -1,5 +1,6 @@
 <?php
     require_once __DIR__."/page.php";
+    require_once __DIR__."/db.php";
 
     $applicationspage = new Page();
     $applicationspage->title = "Applications";
@@ -28,21 +29,15 @@
         return $handle;
     }
 
-    $filepath = __DIR__."/../landing-site/data/applications.txt";
-
-    // Approve or Reject was clicked: change that application's status in the file, then reload
+        // Approve or Reject was clicked: change that application's status in the database, then reload
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $lineNumber = (int) $_POST['line'];
+        $id = (int) $_POST['id'];
         $action = $_POST['action'];
-        $lines = file($filepath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        if (isset($lines[$lineNumber]) && ($action === "approved" || $action === "rejected")) {
-            $parts = explode("\t", $lines[$lineNumber]);
+        if ($action === "approved" || $action === "rejected") {
             // Only a pending application can be approved or rejected
-            if ($parts[14] === "pending") {
-                $parts[14] = $action;
-                $lines[$lineNumber] = implode("\t", $parts);
-                file_put_contents($filepath, implode("\n", $lines)."\n", LOCK_EX);
-            }
+            $stmt = $db->prepare("UPDATE applications SET status = ?, reviewed_at = NOW() WHERE id = ? AND status = 'pending'");
+            $stmt->bind_param('si', $action, $id);
+            $stmt->execute();
         }
         header("Location: applications.php?done=".$action);
         exit;
@@ -55,16 +50,23 @@
         $status = "pending";
     }
 
-    // Read every application, one line each
-    $lines = file($filepath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    // Read every application from the database, in the same column order as the old text file
+    $query = "SELECT name, email,
+        COALESCE(instagram, ''), COALESCE(tiktok, ''), COALESCE(youtube, ''),
+        COALESCE(facebook, ''), COALESCE(threads, ''),
+        IF(other_shops, 'yes', 'no'), COALESCE(shop_list, ''),
+        IF(bought_before, 'yes', 'no'), source,
+        COALESCE(referral_code_used, ''), why_join,
+        submitted_at, status, id
+        FROM applications
+        ORDER BY submitted_at DESC";
+    $rows = $db->query($query)->fetch_all(MYSQLI_NUM);
 
     // $pending holds the pending ones (for the cards and the count)
     // $shown holds the ones for the open tab (for the table)
     $pending = array();
     $shown = array();
-    foreach ($lines as $index => $line) {
-        $parts = explode("\t", $line);
-        $parts[] = $index; // column 15: which line in the file (used by Approve and Reject)
+    foreach ($rows as $parts) {
         if ($parts[14] === "pending") {
             $pending[] = $parts;
         }
@@ -143,7 +145,7 @@
                         </div>
                         <div class="post-footer">
                             <form method="post" action="applications.php" class="post-actions application-form" data-name="<?= htmlspecialchars($application[0]) ?>">
-                                <input type="hidden" name="line" value="<?= $application[15] ?>">
+                                <input type="hidden" name="id" value="<?= $application[15] ?>">
                                 <button type="submit" name="action" value="approved" class="button-link approve-button">Approve</button>
                                 <button type="submit" name="action" value="rejected" class="button-link button-secondary reject-button">Reject</button>
                             </form>
