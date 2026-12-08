@@ -2,6 +2,9 @@
     require_once __DIR__."/page.php";
     require_once __DIR__."/db.php";
 
+    // Make MySQL problems throw an exception so the catch can roll everything back
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
     $applicationspage = new Page();
     $applicationspage->title = "Applications";
     $applicationspage->script = "applications.js";
@@ -29,16 +32,95 @@
         return $handle;
     }
 
-        // Approve or Reject was clicked: change that application's status in the database, then reload
+    // Approve or Reject was clicked
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int) $_POST['id'];
         $action = $_POST['action'];
-        if ($action === "approved" || $action === "rejected") {
-            // Only a pending application can be approved or rejected
-            $stmt = $db->prepare("UPDATE applications SET status = ?, reviewed_at = NOW() WHERE id = ? AND status = 'pending'");
-            $stmt->bind_param('si', $action, $id);
+
+        if ($action === "rejected") {
+            // Reject: only the status changes
+            $stmt = $db->prepare("UPDATE applications SET status = 'rejected', reviewed_at = NOW() WHERE id = ? AND status = 'pending'");
+            $stmt->bind_param('i', $id);
             $stmt->execute();
+        } elseif ($action === "approved") {
+            // Approve: create the rep in several tables, all or nothing
+            try {
+                $db->begin_transaction();
+
+                // a. Load the application being approved (only if it's still pending)
+                $stmt = $db->prepare("SELECT shop_id, name, email, instagram, tiktok, youtube, facebook, threads
+                    FROM applications WHERE id = ? AND status = 'pending'");
+                $stmt->bind_param('i', $id);
+                $stmt->execute();
+                $app = $stmt->get_result()->fetch_assoc();
+                if ($app === null) {
+                    throw new Exception("Application not found or already reviewed");
+                }
+
+                // b. Find the applicant's user account by email, or create one
+                $stmt = $db->prepare("SELECT id FROM users WHERE email = ?");
+                $stmt->bind_param('s', $app['email']);
+                $stmt->execute();
+                $user = $stmt->get_result()->fetch_assoc();
+                if ($user !== null) {
+                    // Already has an account (reps for another shop), so reuse it
+                    $userId = $user['id'];
+                } else {
+                    // New person: create an account with no password yet (invite flow)
+                    $stmt = $db->prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, 'not-set-yet', 'rep')");
+                    $stmt->bind_param('ss', $app['name'], $app['email']);
+                    $stmt->execute();
+                    $userId = $db->insert_id;
+                }
+
+                // c. Create the rep row for this shop, starting as invited
+                // Codes use first name + last initial, like BENG10 (letters only, all caps)
+                $nameParts = explode(" ", trim($app['name']));
+                $first = $nameParts[0];
+                $lastInitial = "";
+                if (count($nameParts) > 1) {
+                    $lastInitial = substr(end($nameParts), 0, 1);
+                }
+                $codeBase = strtoupper(preg_replace("/[^A-Za-z]/", "", $first.$lastInitial));
+                $prCode = $codeBase."10";
+                $discountCode = $codeBase."30";
+                $referralCode = $codeBase."REF";
+
+                $stmt = $db->prepare("INSERT INTO reps (user_id, shop_id, pr_code, discount_code, referral_code, status)
+                    VALUES (?, ?, ?, ?, ?, 'invited')");
+                $stmt->bind_param('iisss', $userId, $app['shop_id'], $prCode, $discountCode, $referralCode);
+                $stmt->execute();
+                $repId = $db->insert_id;
+
+                // d. Add a social account for each handle they filled in (skip ones already on file)
+                $platforms = array("instagram", "tiktok", "youtube", "facebook", "threads");
+                foreach ($platforms as $platform) {
+                    $handle = trim($app[$platform] ?? "");
+                    if ($handle === "") {
+                        continue;
+                    }
+                    $stmt = $db->prepare("SELECT id FROM social_accounts WHERE platform = ? AND handle = ?");
+                    $stmt->bind_param('ss', $platform, $handle);
+                    $stmt->execute();
+                    if ($stmt->get_result()->fetch_assoc() === null) {
+                        $stmt = $db->prepare("INSERT INTO social_accounts (user_id, platform, handle) VALUES (?, ?, ?)");
+                        $stmt->bind_param('iss', $userId, $platform, $handle);
+                        $stmt->execute();
+                    }
+                }
+
+                // e. Mark the application approved and link it to the new rep
+                $stmt = $db->prepare("UPDATE applications SET status = 'approved', reviewed_at = NOW(), rep_id = ? WHERE id = ?");
+                $stmt->bind_param('ii', $repId, $id);
+                $stmt->execute();
+
+                $db->commit();
+            } catch (Exception $e) {
+                $db->rollback();
+                $action = "error";
+            }
         }
+
         header("Location: applications.php?done=".$action);
         exit;
     }

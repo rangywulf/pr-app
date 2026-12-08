@@ -27,3 +27,17 @@ replay_pid*
 .vscode/
 
 shiver-data.txt
+
+# Database exports that contain real data
+database/*.sql
+!database/schema.sql
+
+# Local database login (db.example.php is the shareable version)
+web/dashboard/db.php
+
+# Old text-file data
+web/landing/data/
+web/dashboard/data/*.txt
+archive/application-php/data/
+
+archive/phase3backup/data/*.txt

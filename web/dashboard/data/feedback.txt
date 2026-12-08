@@ -1,9 +1,0 @@
-2026-11-22	Praise	The new redemption requests card saves me so much time!
-2026-11-24	Bug	Discount code JAY30 shows twice in the Reps table after I refresh.
-2026-11-25	Idea	Could the Posts page sort by date? I want the newest TikTok posts first.
-2026-11-27	Idea	Please add Pinterest and Threads to the social media list.
-2026-11-29	Other	Is there a way to export my reps to a spreadsheet?
-2026-12-01	Idea	test
-2026-12-01	Bug	testing for bug and new line
-2026-12-01	Praise	testing again to make sure new line works
-2026-12-03	Bug	testing123

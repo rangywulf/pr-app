@@ -8,9 +8,8 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
         exit;
     }
 
-    class FileOpenException extends Exception {}
-    class FileLockException extends Exception {}
-    class FileWriteException extends Exception {}
+    require_once __DIR__."/../dashboard/db.php";
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
     $name = preg_replace("/[\t\r\n]+/", " ", $_POST["name"]);
     $email = preg_replace("/[\t\r\n]+/", " ", $_POST["email"]);
@@ -25,41 +24,29 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
     $source = preg_replace("/[\t\r\n]+/", " ", $_POST["source"]);
     $referral = preg_replace("/[\t\r\n]+/", " ", $_POST["referral"]);
     $why = preg_replace("/[\t\r\n]+/", " ", $_POST["why"]);
-    
-    date_default_timezone_set('America/Denver');
-    $date = date('Y-m-d');
-    $status = "pending";
-    $filepath = __DIR__ . "/data/applications.txt";
 
-    $line = $name . "\t" . $email . "\t"
-        . $instagram . "\t" . $tiktok . "\t" . $youtube . "\t" . $facebook . "\t" . $threads . "\t"
-        . $otherShops . "\t" . $shopList . "\t" . $boughtBefore . "\t"
-        . $source . "\t" . $referral . "\t" . $why . "\t" . $date . "\t" . $status . "\n";
-    $errorMessage = "";    
-    
+    // turn the yes/no answers into 1/0 for the database
+    $otherShopsValue = ($otherShops === "yes") ? 1: 0;
+    $boughtBeforeValue = ($boughtBefore === "yes") ? 1 : 0;
+
+    // Which shop this form belongs to (Hippie goth stickers)
+    $shopId = 6;
+    $errorMessage = "";
+        
     try {
-        $fp = @fopen($filepath, "ab");
+        // Save the application as a new row (the id and submitted_at fill in on their own)
+        $query = "INSERT INTO applications
+            (shop_id, name, email, instagram, tiktok, youtube, facebook, threads,
+            other_shops, shop_list, bought_before, source, referral_code_used, why_join, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')";
+        $stmt = $db->prepare($query);
+        $stmt->bind_param('isssssssisisss', $shopId, $name, $email, $instagram, $tiktok,
+            $youtube, $facebook, $threads, $otherShopsValue, $shopList, $boughtBeforeValue,
+            $source, $referral, $why);
+        $stmt->execute();
+    }
 
-        if (!$fp) {
-            throw new FileOpenException();
-        }
-        if (!flock($fp, LOCK_EX)) {
-            throw new FileLockException();
-        }
-        if(!fwrite($fp, $line)){
-            throw new FileWriteException();
-        }
-
-        flock($fp, LOCK_UN);
-        fclose($fp);
-    }
-    catch (FileOpenException $e) {
-        $errorMessage = "Sorry, we couldn't open our applications file. Please try again later.";
-    }
-    catch (FileLockException $e) {
-        $errorMessage = "Sorry, the applications file is busy. Please try again in a moment.";
-    }
-    catch (FileWriteException $e) {
+    catch (mysqli_sql_exception $e) {
         $errorMessage = "Sorry, we couldn't save your application. Please try again later.";
     }
 ?>

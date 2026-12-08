@@ -1,4 +1,0 @@
-bob	test@test.com	@silentbob
-jay	jay@test.com	@shnoogins
-kitty	kitty@test.com	@kittybb
-Testing	test@test.com	@test
