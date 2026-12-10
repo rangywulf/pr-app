@@ -1,0 +1,17 @@
+# 1. Don't show a list of files when a folder has no index page
+Options -Indexes
+
+# 2. Block the database login file (and its example)
+<FilesMatch "^db(\.example)?\.php$">
+    Require all denied
+</FilesMatch>
+
+# 3. Block database exports, text data, and log files
+<FilesMatch "\.(sql|txt|log)$">
+    Require all denied
+</FilesMatch>
+
+# 4. Block this file itself (and any other hidden "dot" files)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

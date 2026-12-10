@@ -915,6 +915,14 @@ a.tab {
     border-radius: 6px;
 }
 
+/* Small image preview in the Brand files table */
+.file-thumb {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
 /* ==================== PHONES ==================== */
 @media screen and (max-width: 768px) {
 
