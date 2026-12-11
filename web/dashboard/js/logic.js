@@ -213,3 +213,13 @@ function getDayLabels() {
     }
     return labels;
 }
+
+// Owner adds a rep by hand: saved as invited, with codes made by the server; returns the server's reply
+async function addRepFromOwner(name, email) {
+    const reply = await sendRepAction({ action: "add", name: name, email: email });
+    if (reply.ok === false) {
+        return reply;
+    }
+    addRep(name, email, "invited", reply.discountCode, reply.prCode, reply.repId);
+    return reply;
+}

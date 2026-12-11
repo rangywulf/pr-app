@@ -141,9 +141,9 @@ function addPost(repId, platform, url, status, date, source, points, id) {
     return newId;
 }
 
-// Adds a new rep and returns its id
-function addRep(name, email, status, discountCode, prCode) {
-    const newId = reps.length + 1;
+// Adds a new rep and returns its id (uses the database id when given)
+function addRep(name, email, status, discountCode, prCode, id) {
+    const newId = id ?? reps.length + 1;
     reps.push({ id: newId, name: name, email: email, status: status, discountCode: discountCode, prCode: prCode });
     return newId;
 }
@@ -169,6 +169,16 @@ async function sendPostAction(details) {
 // Sends a redemption action (approve, reject, refund, or redeem) to the server and returns its reply
 async function sendRedeemAction(details) {
     const response = await fetch("redeem-actions.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(details)
+    });
+    return await response.json();
+}
+
+// Sends a rep action (add) to the server and returns its reply, like { ok: true }
+async function sendRepAction(details) {
+    const response = await fetch("rep-actions.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(details)

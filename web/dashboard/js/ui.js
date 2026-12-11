@@ -21,4 +21,21 @@ function setUpMenuButton() {
     });
 }
 
+
+// Makes text safe to put inside innerHTML: < > & " ' show as plain characters instead of running as code
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
+
+// Only allows real web links (http or https) in an href; anything else becomes "#"
+// (stops links like javascript:... that escaping alone can't catch)
+function safeUrl(url) {
+    return /^https?:\/\//i.test(url ?? "") ? escapeHtml(url) : "#";
+}
+
 setUpMenuButton();

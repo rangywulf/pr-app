@@ -3,15 +3,15 @@ function buildPostCard(post) {
     const rep = getRepById(post.repId);
     const date = formatDate(post.date);
     const source = getSourceLabel(post.source);
-    const icon = post.platform.toLowerCase();
+    const icon = escapeHtml(post.platform.toLowerCase());
     return `
         <article class="post-card" data-id="${post.id}">
             <div class="post-thumb">
                 <i class="bi bi-${icon}"></i>
             </div>
             <div class="post-body">
-                <p class="post-rep">${rep.name}</p>
-                <p class="post-meta">${post.platform} &middot; ${date}</p>
+                <p class="post-rep">${escapeHtml(rep.name)}</p>
+                <p class="post-meta">${escapeHtml(post.platform)} &middot; ${date}</p>
                 <p class="post-source">${source}</p>
             </div>
             <div class="post-footer">
@@ -44,13 +44,13 @@ function fillPostsTable(postList) {
         if (post.reviewedDate) {
             reviewed = formatDate(post.reviewedDate);
         }
-        row.innerHTML = `<td>${getRepById(post.repId).name}</td>
-                        <td>${post.platform}</td>
+        row.innerHTML = `<td>${escapeHtml(getRepById(post.repId).name)}</td>
+                        <td>${escapeHtml(post.platform)}</td>
                         <td>${formatDate(post.date)}</td>
                         <td>${reviewed}</td>
                         <td>${getSourceLabel(post.source)}</td>
                         <td>+${post.points}</td>
-                        <td class="status-col"><span class="badge badge-${post.status}">${post.status}</span></td>`;
+                        <td class="status-col"><span class="badge badge-${escapeHtml(post.status)}">${escapeHtml(post.status)}</span></td>`;
         tableBody.appendChild(row);
     }
 }
@@ -172,7 +172,7 @@ function fillRepOptions() {
     const repSelect = document.getElementById("new-post-rep");
     for (const rep of getReps()) {
         if (rep.status !== "invited") {
-            repSelect.innerHTML += `<option value="${rep.id}">${rep.name}</option>`;
+            repSelect.innerHTML += `<option value="${rep.id}">${escapeHtml(rep.name)}</option>`;
         }
     }
 }

@@ -18,12 +18,12 @@ function fillRepsTable(repList) {
     for (let i = 0; i < repList.length; i++) {
         const rep = repList[i];
         const row = document.createElement("tr");
-        row.innerHTML = `<td>${rep.name}</td>
-                        <td class="code">${rep.discountCode}</td>
-                        <td class="code">${rep.prCode}</td>
+        row.innerHTML = `<td>${escapeHtml(rep.name)}</td>
+                        <td class="code">${escapeHtml(rep.discountCode)}</td>
+                        <td class="code">${escapeHtml(rep.prCode)}</td>
                         <td>${calculateBalance(rep.id)}</td>
                         <td>$0</td>
-                        <td><span class="badge badge-${rep.status}">${rep.status}</span></td>`;
+                        <td><span class="badge badge-${escapeHtml(rep.status)}">${escapeHtml(rep.status)}</span></td>`;
         row.addEventListener("click", function () {
             openRepPanel(rep);
         });
@@ -58,7 +58,7 @@ function fillPanelAccounts(rep) {
     }
     for (const account of accounts) {
         const item = document.createElement("li");
-        item.innerHTML = `<a href="${account.url}" aria-label="${account.platform}" title="${account.handle}"><i class="bi bi-${account.platform.toLowerCase()}"></i></a>`;
+        item.innerHTML = `<a href="${safeUrl(account.url)}" aria-label="${escapeHtml(account.platform)}" title="${escapeHtml(account.handle)}"><i class="bi bi-${escapeHtml(account.platform.toLowerCase())}"></i></a>`;
         accountsList.appendChild(item);
     }
 }
@@ -89,13 +89,13 @@ function fillPanelHistory(rep) {
         const post = getPosts().find(p => p.id === t.postId);
         if (t.amount > 0 && post !== undefined) {
             item.className = "history-earned";
-            item.innerHTML = `<span class="history-date">${shortDate}</span> <a href="${post.url}">${post.platform} post</a> <span class="history-amount">+${t.amount}</span>`;
+            item.innerHTML = `<span class="history-date">${shortDate}</span> <a href="${safeUrl(post.url)}">${escapeHtml(post.platform)} post</a> <span class="history-amount">+${t.amount}</span>`;
         } else if (t.amount > 0) {
             item.className = "history-earned";
-            item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${t.reason}</span> <span class="history-amount">+${t.amount}</span>`;
+            item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${escapeHtml(t.reason)}</span> <span class="history-amount">+${t.amount}</span>`;
         } else {
             item.className = "history-redeemed";
-            item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${t.reason}</span> <span class="history-amount">${t.amount}</span>`;
+            item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${escapeHtml(t.reason)}</span> <span class="history-amount">${t.amount}</span>`;
         }
         historyList.appendChild(item);
     }
@@ -198,15 +198,20 @@ function setUpAddRepModal() {
     });
 }
 
-// Saves a new rep from the Add rep popup
+// Saves a new rep from the Add rep popup (to the database first, then the page)
 function setUpAddRepForm() {
     const form = document.getElementById("add-rep-form");
     const modal = document.getElementById("add-rep-modal");
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const name = document.getElementById("new-rep-name").value.trim();
         const email = document.getElementById("new-rep-email").value.trim();
-        addInvitedRep(name, email);
+        const reply = await addRepFromOwner(name, email);
+        if (reply.ok === false) {
+            // Keep the popup open so the owner can fix it
+            showToast(reply.error);
+            return;
+        }
         modal.close();
         fillRepCount();
         updateTable();

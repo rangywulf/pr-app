@@ -33,7 +33,7 @@ function fillReviewList() {
     for (const post of pendingPosts) {
         const rep = getRepById(post.repId);
         const item = document.createElement("li");
-        item.innerHTML = `<a href="posts.php" class="review-row"><span>${rep.name}</span><span class="review-date" title="${formatDate(post.date)}">Posted ${formatDaysAgo(post.date)} &rsaquo;</span></a>`;
+        item.innerHTML = `<a href="posts.php" class="review-row"><span>${escapeHtml(rep.name)}</span><span class="review-date" title="${formatDate(post.date)}">Posted ${formatDaysAgo(post.date)} &rsaquo;</span></a>`;
         list.appendChild(item);
     }
 }
@@ -45,7 +45,7 @@ function fillRedemptionList() {
     for (const request of pendingRedemptions) {
         const rep = getRepById(request.repId);
         const item = document.createElement("li");
-        item.innerHTML = `<a href="redeem.php" class="review-row"><span>${rep.name} - ${request.points} pts</span><span class="review-date" title="${formatDate(request.date)}">Requested ${formatDaysAgo(request.date)} &rsaquo;</span></a>`;
+        item.innerHTML = `<a href="redeem.php" class="review-row"><span>${escapeHtml(rep.name)} - ${request.points} pts</span><span class="review-date" title="${formatDate(request.date)}">Requested ${formatDaysAgo(request.date)} &rsaquo;</span></a>`;
         list.appendChild(item);
     }
 }
@@ -60,7 +60,7 @@ function fillTopReps() {
     for (const rep of topReps) {
         const approvedCount = getPosts().filter(post => post.repId === rep.id && post.status === "approved").length;
         const row = document.createElement("tr");
-        row.innerHTML = `<td>${rep.name}</td><td>${approvedCount}</td><td>${calculateEarned(rep.id)}</td><td>$0</td>`;
+        row.innerHTML = `<td>${escapeHtml(rep.name)}</td><td>${approvedCount}</td><td>${calculateEarned(rep.id)}</td><td>$0</td>`;
         tbody.appendChild(row);
     }
 }

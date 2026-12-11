@@ -4,8 +4,8 @@ function buildRedemptionCard(redemption) {
     const balance = calculateBalance(redemption.repId);
     return `<article class="post-card" data-id="${redemption.id}">
                 <div class="post-body">
-                    <p class="post-rep">${rep.name}</p>
-                    <p class="post-meta">${getRewardLabel(redemption)} &middot; ${formatDate(redemption.date)}</p>
+                    <p class="post-rep">${escapeHtml(rep.name)}</p>
+                    <p class="post-meta">${escapeHtml(getRewardLabel(redemption))} &middot; ${formatDate(redemption.date)}</p>
                     <p class="post-source">Balance: ${balance} pts</p>
                 </div>
                 <div class="post-footer">
@@ -56,13 +56,13 @@ function fillRedemptionTable(redemptionList) {
             pointsText = `-${redemption.points}`;
         }
 
-        row.innerHTML = `<td>${getRepById(redemption.repId).name}</td>
-                        <td>${getRewardLabel(redemption)}</td>
+        row.innerHTML = `<td>${escapeHtml(getRepById(redemption.repId).name)}</td>
+                        <td>${escapeHtml(getRewardLabel(redemption))}</td>
                         <td>${pointsText}</td>
                         <td>${requested}</td>
                         <td>${reviewed}</td>
                         <td>${source}</td>
-                        <td class="status-col"><span class="badge badge-${redemption.status}">${redemption.status}</span></td>
+                        <td class="status-col"><span class="badge badge-${escapeHtml(redemption.status)}">${escapeHtml(redemption.status)}</span></td>
                         <td>${reverseButton}</td>`;
         
         tableBody.appendChild(row);
@@ -162,7 +162,7 @@ function fillRepOptions() {
     const repSelect = document.getElementById("redeem-rep");
     for (const rep of getReps()) {
         if (rep.status !== "invited") {
-            repSelect.innerHTML += `<option value="${rep.id}">${rep.name}</option>`;
+            repSelect.innerHTML += `<option value="${rep.id}">${escapeHtml(rep.name)}</option>`;
         }
     }
 }
@@ -171,7 +171,7 @@ function fillRepOptions() {
 function fillRewardOptions() {
     const rewardSelect = document.getElementById("redeem-reward");
     for (const reward of getRewards()) {
-        rewardSelect.innerHTML += `<option value="${reward.id}">${reward.name} (${reward.pointCost} pts)</option>`;
+        rewardSelect.innerHTML += `<option value="${reward.id}">${escapeHtml(reward.name)} (${reward.pointCost} pts)</option>`;
     }
     rewardSelect.innerHTML += `<option value="custom">Custom</option>`;
 }
