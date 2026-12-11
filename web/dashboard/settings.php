@@ -1,8 +1,21 @@
 <?php
     require_once __DIR__."/page.php";
+    require_once __DIR__."/current-shop.php";
 
     $settingspage = new Page();
     $settingspage->title = "Settings";
+    // Pick up the message (if there is one), then throw the sticky note away
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    $toast = $_SESSION['toast'] ?? "";
+    unset($_SESSION['toast']);
+    // Pick up a logo error (if there is one), then throw it away
+    $logoError = $_SESSION['logo_error'] ?? "";
+    unset($_SESSION['logo_error']);
+    // Find this shop's current logo (if one has been uploaded)
+    $logoFiles   = glob(__DIR__."/uploads/shop-".$shopId."/logo-*");
+    $currentLogo = $logoFiles ? "uploads/shop-".$shopId."/".rawurlencode(basename($logoFiles[0])) : "";
     ob_start();
 ?>
 
@@ -14,7 +27,7 @@
     </header>
 
     <!-- One form for every section; field names match the future database columns -->
-    <form method="post" action="settings.php" id="settings-form" enctype="multipart/form-data">
+    <form method="post" action="save-settings.php" id="settings-form" enctype="multipart/form-data">
 
         <section class="panel settings-panel" id="shop-details">
             <h2 class="panel-title">Shop details</h2>
@@ -39,11 +52,17 @@
 
         <section class="panel settings-panel" id="branding">
             <h2 class="panel-title">Branding</h2>
-            <p class="field-hint">These show on your Join, Apply, and Onboarding pages and in the rep portal</p>
+            <p class="field-hint">Your logo, background, and colors show on your Join, Apply, and Onboarding pages and in the rep portal</p>
             <div class="form-field">
                 <label for="logo">Logo</label>
-                <input type="file" id="logo" name="logo" accept="image/png, image/jpeg, image/svg+xml">
-                <p class="field-hint">PNG, JPG, or SVG. A square logo works best.</p>
+                <?php if ($currentLogo): ?>
+                    <img src="<?= $currentLogo ?>" alt="Current logo" class="file-thumb" width="96" height="96">
+                <?php endif; ?>
+                <input type="file" id="logo" name="logo" accept="image/png, image/jpeg">
+                <p class="field-hint">PNG, JPG. A square logo works best.</p>
+                <?php if ($logoError): ?>
+                    <p class="form-error"><?= htmlspecialchars($logoError) ?></p>
+                <?php endif; ?>
             </div>
             <div class="form-field">
                 <label for="background_preset">Background</label>
@@ -271,6 +290,17 @@
             <button type="submit" class="button-link">Save settings</button>
         </div>
     </form>
+    <!-- Toast message in the corner -->
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <?php if ($toast): ?>
+    <script>
+        // Show the toast once the page (and ui.js) has loaded
+        window.addEventListener("load", function () {
+            showToast(<?= json_encode($toast) ?>);
+        });
+    </script>
+    <?php endif; ?>
 </main>
 
 <?php
