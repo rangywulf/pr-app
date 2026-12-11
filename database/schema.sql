@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 08, 2026 at 05:43 AM
+-- Generation Time: Dec 11, 2026 at 04:54 AM
 -- Server version: 5.7.24
 -- PHP Version: 8.5.12
 
@@ -70,6 +70,21 @@ CREATE TABLE `code_sales` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `perks`
+--
+
+CREATE TABLE `perks` (
+  `id` int(11) NOT NULL,
+  `shop_id` int(11) NOT NULL,
+  `icon` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `title` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `text` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `point_transactions`
 --
 
@@ -80,6 +95,19 @@ CREATE TABLE `point_transactions` (
   `amount` int(11) DEFAULT NULL,
   `reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `point_values`
+--
+
+CREATE TABLE `point_values` (
+  `id` int(11) NOT NULL,
+  `shop_id` int(11) NOT NULL,
+  `platform` enum('youtube','tiktok','instagram','facebook','threads','substack') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `points` int(11) NOT NULL DEFAULT '10'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -167,9 +195,45 @@ CREATE TABLE `shops` (
   `owner_user_id` int(11) NOT NULL,
   `shop_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `shopify_domain` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `required_hashtag` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `points_per_post` int(11) DEFAULT '10',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `timezone` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'America/Denver',
+  `logo_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `background_preset` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'black',
+  `button_color` varchar(7) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `accent_color` varchar(7) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `welcome_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `rules` text COLLATE utf8mb4_unicode_ci,
+  `referral_bonus_points` int(11) NOT NULL DEFAULT '25',
+  `discord_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `facebook_group_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `application_retention_years` int(11) NOT NULL DEFAULT '3'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `shop_hashtags`
+--
+
+CREATE TABLE `shop_hashtags` (
+  `id` int(11) NOT NULL,
+  `shop_id` int(11) NOT NULL,
+  `hashtag` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `shop_links`
+--
+
+CREATE TABLE `shop_links` (
+  `id` int(11) NOT NULL,
+  `shop_id` int(11) NOT NULL,
+  `platform` enum('youtube','tiktok','instagram','facebook','threads','substack') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `handle` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -228,12 +292,26 @@ ALTER TABLE `code_sales`
   ADD KEY `rep_id` (`rep_id`);
 
 --
+-- Indexes for table `perks`
+--
+ALTER TABLE `perks`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `shop_id` (`shop_id`);
+
+--
 -- Indexes for table `point_transactions`
 --
 ALTER TABLE `point_transactions`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `post_id` (`post_id`),
   ADD KEY `rep_id` (`rep_id`);
+
+--
+-- Indexes for table `point_values`
+--
+ALTER TABLE `point_values`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `shop_id` (`shop_id`,`platform`);
 
 --
 -- Indexes for table `posts`
@@ -280,6 +358,20 @@ ALTER TABLE `shops`
   ADD KEY `owner_user_id` (`owner_user_id`);
 
 --
+-- Indexes for table `shop_hashtags`
+--
+ALTER TABLE `shop_hashtags`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `shop_id` (`shop_id`);
+
+--
+-- Indexes for table `shop_links`
+--
+ALTER TABLE `shop_links`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `shop_id` (`shop_id`,`platform`);
+
+--
 -- Indexes for table `social_accounts`
 --
 ALTER TABLE `social_accounts`
@@ -311,9 +403,21 @@ ALTER TABLE `code_sales`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `perks`
+--
+ALTER TABLE `perks`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `point_transactions`
 --
 ALTER TABLE `point_transactions`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `point_values`
+--
+ALTER TABLE `point_values`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
@@ -344,6 +448,18 @@ ALTER TABLE `rewards`
 -- AUTO_INCREMENT for table `shops`
 --
 ALTER TABLE `shops`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `shop_hashtags`
+--
+ALTER TABLE `shop_hashtags`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `shop_links`
+--
+ALTER TABLE `shop_links`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
@@ -378,11 +494,23 @@ ALTER TABLE `code_sales`
   ADD CONSTRAINT `code_sales_ibfk_1` FOREIGN KEY (`rep_id`) REFERENCES `reps` (`id`);
 
 --
+-- Constraints for table `perks`
+--
+ALTER TABLE `perks`
+  ADD CONSTRAINT `perks_ibfk_1` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`);
+
+--
 -- Constraints for table `point_transactions`
 --
 ALTER TABLE `point_transactions`
   ADD CONSTRAINT `point_transactions_ibfk_1` FOREIGN KEY (`rep_id`) REFERENCES `reps` (`id`),
   ADD CONSTRAINT `point_transactions_ibfk_2` FOREIGN KEY (`post_id`) REFERENCES `posts` (`id`);
+
+--
+-- Constraints for table `point_values`
+--
+ALTER TABLE `point_values`
+  ADD CONSTRAINT `point_values_ibfk_1` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`);
 
 --
 -- Constraints for table `posts`
@@ -418,6 +546,18 @@ ALTER TABLE `rewards`
 --
 ALTER TABLE `shops`
   ADD CONSTRAINT `shops_ibfk_1` FOREIGN KEY (`owner_user_id`) REFERENCES `users` (`id`);
+
+--
+-- Constraints for table `shop_hashtags`
+--
+ALTER TABLE `shop_hashtags`
+  ADD CONSTRAINT `shop_hashtags_ibfk_1` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`);
+
+--
+-- Constraints for table `shop_links`
+--
+ALTER TABLE `shop_links`
+  ADD CONSTRAINT `shop_links_ibfk_1` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`);
 
 --
 -- Constraints for table `social_accounts`
