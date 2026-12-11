@@ -930,6 +930,56 @@ a.tab {
     border-radius: 6px;
 }
 
+/* ==================== CAMPAIGNS ==================== */
+
+/* Space between the form card and the list card */
+.campaign-panel {
+    margin-bottom: var(--space-sm);
+}
+
+/* Short fields side by side (dates, bonus, hashtag), wrapping on small screens */
+.campaign-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-sm);
+}
+
+/* Description box matches the other form boxes */
+.campaign-panel textarea {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    padding: var(--space-xs);
+    border: 1px solid var(--color-text-muted);
+    border-radius: 6px;
+}
+
+/* Buttons side by side (Save + Cancel, Edit + Delete) */
+.campaign-actions {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: center;
+}
+
+/* Delete forms sit inline with the Edit button */
+.campaign-actions form {
+    margin: 0;
+}
+
+/* Promo description under its name: small and muted */
+.campaign-note {
+    margin: 2px 0 0;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+}
+
+/* "Show to reps" checkbox and its words on one line */
+.campaign-check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-sm);
+}
+
 /* ==================== PHONES ==================== */
 @media screen and (max-width: 768px) {
 

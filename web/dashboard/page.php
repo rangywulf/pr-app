@@ -9,6 +9,7 @@
                             "Applications" => "applications.php",
                             "Posts" => "posts.php",
                             "Redeem" => "redeem.php",
+                            "Campaigns" => "campaigns.php",
                             "Settings" => "settings.php");
         
         public function __set($name, $value) {
