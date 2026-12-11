@@ -24,9 +24,14 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 // ============ Helpers ============
 
-// Get one text field, trimmed; missing field becomes "" (checklist #2)
+// Trimmed text; anything that isn't plain text (missing, or an array) becomes ""
+function textOf($value) {
+    return is_string($value) ? trim($value) : "";
+}
+
+// Get one text field from the form, cleaned (checklist #2)
 function cleanField($name) {
-    return trim($_POST[$name] ?? "");
+    return textOf($_POST[$name] ?? null);
 }
 
 // Whole number, 0 or more; returns false if it isn't one (checklist #4)
@@ -119,7 +124,7 @@ if (!in_array($retention, $retentionYears, true)) {
 $pointsInput = is_array($_POST['points'] ?? null) ? $_POST['points'] : [];
 $pointValues = [];                       // ['instagram' => 10, ...]
 foreach ($pointPlatforms as $platform) {
-    $points = cleanCount(trim($pointsInput[$platform] ?? ""));
+    $points = cleanCount(textOf($pointsInput[$platform] ?? null));
     if ($points === false) {
         $errors[] = ucfirst($platform)." points must be a whole number, 0 or more.";
     } else {
@@ -132,9 +137,9 @@ $perksInput = is_array($_POST['perks'] ?? null) ? $_POST['perks'] : [];
 $perkRows = [];                          // [[icon, title, text], ...] in order
 for ($i = 0; $i < 3; $i++) {
     $perk  = is_array($perksInput[$i] ?? null) ? $perksInput[$i] : [];
-    $icon  = trim($perk['icon'] ?? "");
-    $title = trim($perk['title'] ?? "");
-    $text  = trim($perk['text'] ?? "");
+    $icon  = textOf($perk['icon'] ?? null);
+    $title = textOf($perk['title'] ?? null);
+    $text  = textOf($perk['text'] ?? null);
     $label = "Perk ".($i + 1);
 
     if ($title === "" && $text === "") {
@@ -157,8 +162,8 @@ $linksInput = is_array($_POST['shop_links'] ?? null) ? $_POST['shop_links'] : []
 $linkRows = [];                          // [[platform, handle, url], ...]
 foreach ($linkPlatforms as $platform => $label) {
     $link   = is_array($linksInput[$platform] ?? null) ? $linksInput[$platform] : [];
-    $handle = trim($link['handle'] ?? "");
-    $url    = trim($link['url'] ?? "");
+    $handle = textOf($link['handle'] ?? null);
+    $url    = textOf($link['url'] ?? null);
 
     if ($handle === "" && $url === "") {
         continue;

@@ -19,5 +19,4 @@
     <a href="reps.php" class="<?php echo navClass("Reps", $pageTitle); ?>" <?php echo navCurrent("Reps", $pageTitle); ?>>Reps</a>
     <a href="posts.php" class="<?php echo navClass("Posts", $pageTitle); ?>" <?php echo navCurrent("Posts", $pageTitle); ?>>Posts</a>
     <a href="redeem.php" class="<?php echo navClass("Redeem", $pageTitle); ?>" <?php echo navCurrent("Redeem", $pageTitle); ?>>Redeem</a>
-    <a href="feedback.php" class="<?php echo navClass("Feedback", $pageTitle); ?>" <?php echo navCurrent("Feedback", $pageTitle); ?>>Feedback</a>
 </nav>
