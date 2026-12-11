@@ -83,6 +83,7 @@
             <button type="button" class="tab active" data-status="all">All</button>
             <button type="button" class="tab" data-status="active">Active</button>
             <button type="button" class="tab" data-status="paused">Paused</button>
+            <button type="button" class="tab" data-status="inactive">Inactive</button>
             <button type="button" class="tab" data-status="invited">Invited</button>
         </div>
 
@@ -123,7 +124,17 @@
                 <button type="button" class="close-button" id="panel-close" aria-label="Close panel">&#10005;</button>
             </div>
             <a class="panel-email" id="panel-rep-email"></a>
-            <span class="badge" id="panel-rep-status"></span>
+
+            <!-- Change the rep status (Invited shows for reps who have not set up their account yet) -->
+            <div class="form-field panel-status">
+                <label for="panel-status-select">Status</label>
+                <select id="panel-status-select">
+                    <option value="invited" disabled>Invited</option>
+                    <option value="active">Active</option>
+                    <option value="paused">Paused</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
             <div class="panel-codes">
                 <div>
                     <p class="panel-stat-label">Discount code</p>
@@ -160,6 +171,9 @@
 
                 </ul>
             </section>
+
+            <!-- Permanently deletes the rep (opens a confirm popup first) -->
+            <button type="button" class="button-link button-secondary" id="remove-rep">Remove rep</button>
         </aside>
 
         <!-- Add rep popup -->
@@ -179,6 +193,16 @@
                     <button type="submit" class="button-link">Save rep</button>
                 </div>
             </form>
+        </dialog>
+
+        <!-- Remove rep confirm popup (the title is filled in by reps.js) -->
+        <dialog id="remove-rep-modal" class="modal">
+            <h2 id="remove-rep-title"></h2>
+            <p>This permanently deletes them, their posts, and their points history. It cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" id="cancel-remove-rep" class="button-link button-secondary">Cancel</button>
+                <button type="button" id="confirm-remove-rep" class="button-link">Remove</button>
+            </div>
         </dialog>
 
         <!-- Toast message in the corner -->

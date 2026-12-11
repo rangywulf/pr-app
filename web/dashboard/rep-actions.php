@@ -1,6 +1,6 @@
 <?php
-    // Handles Add rep requests from reps.js (always replies in JSON, never a web page)
-    // Later: Remove rep and Bonus points will live here too
+    // Handles Add rep, Change status, and Remove rep requests from reps.js (always replies in JSON, never a web page)
+    // Later: Bonus points will live here too
 
     // Hide error details from visitors; log them instead (security checklist #8)
     ini_set('display_errors', 0);
@@ -104,6 +104,70 @@
             $reply["repId"] = $db->insert_id;
             $reply["prCode"] = $prCode;
             $reply["discountCode"] = $discountCode;
+        } elseif ($action === "status") {
+            // Change a rep's status (checklist #5: only these 3 are allowed)
+            $repId = (int) ($input["repId"] ?? 0);
+            $status = textOf($input["status"] ?? null);
+            $allowedStatuses = array("active", "paused", "inactive");
+            if (!in_array($status, $allowedStatuses, true)) {
+                throw new Exception("Pick a status from the list");
+            }
+
+            // The rep must belong to this shop
+            $stmt = $db->prepare("SELECT id FROM reps WHERE id = ? AND shop_id = ?");
+            $stmt->bind_param('ii', $repId, $shopId);
+            $stmt->execute();
+            if ($stmt->get_result()->fetch_assoc() === null) {
+                throw new Exception("Rep not found");
+            }
+
+            $stmt = $db->prepare("UPDATE reps SET status = ? WHERE id = ? AND shop_id = ?");
+            $stmt->bind_param('sii', $status, $repId, $shopId);
+            $stmt->execute();
+        } elseif ($action === "remove") {
+            // Permanently delete a rep and everything that belongs to them at this shop
+            $repId = (int) ($input["repId"] ?? 0);
+
+            // The rep must belong to this shop
+            $stmt = $db->prepare("SELECT user_id FROM reps WHERE id = ? AND shop_id = ?");
+            $stmt->bind_param('ii', $repId, $shopId);
+            $stmt->execute();
+            $rep = $stmt->get_result()->fetch_assoc();
+            if ($rep === null) {
+                throw new Exception("Rep not found");
+            }
+            $userId = $rep['user_id'];
+
+            // Delete in order, so nothing is left pointing at a row that's gone:
+            // redemptions point at points history, points history points at posts, everything points at the rep
+            $deletes = array(
+                "DELETE FROM redemption_requests WHERE rep_id = ?",
+                "DELETE FROM point_transactions WHERE rep_id = ?",
+                "DELETE FROM posts WHERE rep_id = ?",
+                "DELETE FROM code_sales WHERE rep_id = ?",
+                // Their application stays in the Applications history (its own retention setting deletes it later)
+                "UPDATE applications SET rep_id = NULL WHERE rep_id = ?",
+                "UPDATE applications SET referred_by_rep_id = NULL WHERE referred_by_rep_id = ?",
+                "DELETE FROM reps WHERE id = ?"
+            );
+            foreach ($deletes as $query) {
+                $stmt = $db->prepare($query);
+                $stmt->bind_param('i', $repId);
+                $stmt->execute();
+            }
+
+            // Delete their user account too, but only if they're a rep with no other shops
+            $stmt = $db->prepare("SELECT COUNT(*) AS shops_left FROM reps WHERE user_id = ?");
+            $stmt->bind_param('i', $userId);
+            $stmt->execute();
+            if ((int) $stmt->get_result()->fetch_assoc()['shops_left'] === 0) {
+                $stmt = $db->prepare("DELETE FROM social_accounts WHERE user_id = ?");
+                $stmt->bind_param('i', $userId);
+                $stmt->execute();
+                $stmt = $db->prepare("DELETE FROM users WHERE id = ? AND role = 'rep'");
+                $stmt->bind_param('i', $userId);
+                $stmt->execute();
+            }
         } else {
             throw new Exception("Unknown action");
         }
@@ -115,7 +179,7 @@
         $db->rollback();
         error_log("rep-actions.php: ".$e->getMessage());
         http_response_code(400);
-        echo json_encode(array("ok" => false, "error" => "Something went wrong. The rep wasn't added."));
+        echo json_encode(array("ok" => false, "error" => "Something went wrong. Nothing was changed."));
     } catch (Exception $e) {
         // One of our own checks failed: undo everything, send its message
         $db->rollback();

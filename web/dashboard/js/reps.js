@@ -1,5 +1,8 @@
 // Reps page display code
 
+// The rep whose side panel is open (the status dropdown and Remove button act on this rep)
+let currentRep = null;
+
 // Shows the total number of reps next to the page title
 function fillRepCount() {
     const allReps = getReps();
@@ -18,7 +21,7 @@ function fillRepsTable(repList) {
     for (let i = 0; i < repList.length; i++) {
         const rep = repList[i];
         const row = document.createElement("tr");
-        row.innerHTML = `<td>${escapeHtml(rep.name)}</td>
+                row.innerHTML = `<td>${escapeHtml(rep.name)}</td>
                         <td class="code">${escapeHtml(rep.discountCode)}</td>
                         <td class="code">${escapeHtml(rep.prCode)}</td>
                         <td>${calculateBalance(rep.id)}</td>
@@ -38,13 +41,12 @@ function fillPanelHeader(rep) {
     const emailLink = document.getElementById("panel-rep-email");
     emailLink.href = `mailto:${rep.email}`;
     emailLink.textContent = rep.email;
-    const statusBadge = document.getElementById("panel-rep-status");
-    statusBadge.className = `badge badge-${rep.status}`;
-    statusBadge.textContent = rep.status;
     const discountCode = document.getElementById("panel-discount-code");
     discountCode.textContent = rep.discountCode;
     const prCode = document.getElementById("panel-pr-code");
     prCode.textContent = rep.prCode;
+    const statusSelect = document.getElementById("panel-status-select");
+    statusSelect.value = rep.status;
 }
 
 // Side panel: one icon per social account, or "No social accounts yet"
@@ -111,6 +113,7 @@ function fillRepHistory(rep) {
 
 // Fills the side panel and opens it
 function openRepPanel(rep) {
+    currentRep = rep;
     fillRepHistory(rep);
     const panel = document.getElementById("rep-panel");
     panel.classList.add("open");
@@ -219,6 +222,49 @@ function setUpAddRepForm() {
     });
 }
 
+// Status dropdown in the side panel: saves the new status, then updates the badge and table
+function setUpStatusSelect() {
+    const statusSelect = document.getElementById("panel-status-select");
+    statusSelect.addEventListener("change", async function () {
+        const newStatus = statusSelect.value;
+        const reply = await changeRepStatus(currentRep.id, newStatus);
+        if (reply.ok === false) {
+            // Put the dropdown back to the saved status
+            statusSelect.value = currentRep.status;
+            showToast(reply.error);
+            return;
+        }
+        fillPanelHeader(currentRep);
+        updateTable();
+        showToast(`Status changed to ${newStatus}`);
+    });
+}
+
+// Remove rep button: confirm popup first, then a permanent delete
+function setUpRemoveRep() {
+    const modal = document.getElementById("remove-rep-modal");
+    document.getElementById("remove-rep").addEventListener("click", function () {
+        document.getElementById("remove-rep-title").textContent = `Remove ${currentRep.name}?`;
+        modal.showModal();
+    });
+    document.getElementById("cancel-remove-rep").addEventListener("click", function () {
+        modal.close();
+    });
+    document.getElementById("confirm-remove-rep").addEventListener("click", async function () {
+        const reply = await removeRep(currentRep.id);
+        modal.close();
+        if (reply.ok === false) {
+            showToast(reply.error);
+            return;
+        }
+        document.getElementById("rep-panel").classList.remove("open");
+        currentRep = null;
+        fillRepCount();
+        updateTable();
+        showToast("Rep removed");
+    });
+}
+
 fillRepCount();
 setUpTabs();
 setUpSearch();
@@ -226,4 +272,6 @@ setUpSort();
 setUpPanelClose();
 setUpAddRepModal();
 setUpAddRepForm();
+setUpStatusSelect();
+setUpRemoveRep();
 updateTable();

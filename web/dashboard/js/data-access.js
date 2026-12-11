@@ -185,3 +185,29 @@ async function sendRepAction(details) {
     });
     return await response.json();
 }
+
+
+// Changes one rep's status on the page
+function updateRepStatus(repId, newStatus) {
+    const rep = reps.find(rep => rep.id === repId);
+    if (rep !== undefined) {
+        rep.status = newStatus;
+    }
+}
+
+// Removes every item in a list that matches the test (works on const arrays)
+function removeWhere(list, test) {
+    for (let i = list.length - 1; i >= 0; i--) {
+        if (test(list[i])) {
+            list.splice(i, 1);
+        }
+    }
+}
+
+// Takes a removed rep and everything of theirs off the page
+function deleteRepData(repId) {
+    removeWhere(reps, rep => rep.id === repId);
+    removeWhere(posts, post => post.repId === repId);
+    removeWhere(transactions, t => t.repId === repId);
+    removeWhere(socialAccounts, account => account.repId === repId);
+}

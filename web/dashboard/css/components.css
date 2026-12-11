@@ -169,6 +169,13 @@ h3 {
     border-color: var(--color-attention);
 }
 
+/* Inactive reps: cream with a muted gray edge and muted text (quieter than Paused) */
+.badge-inactive {
+    background-color: var(--color-bg);
+    border-color: var(--color-text-muted);
+    color: var(--color-text-muted);
+}
+
 /* ---------- Toast ---------- */
 
 /* Short message that pops up in the bottom right corner */

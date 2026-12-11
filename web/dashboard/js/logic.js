@@ -223,3 +223,24 @@ async function addRepFromOwner(name, email) {
     addRep(name, email, "invited", reply.discountCode, reply.prCode, reply.repId);
     return reply;
 }
+
+
+// Changes a rep's status (active, paused, inactive); returns the server's reply
+async function changeRepStatus(repId, newStatus) {
+    const reply = await sendRepAction({ action: "status", repId: repId, status: newStatus });
+    if (reply.ok === false) {
+        return reply;
+    }
+    updateRepStatus(repId, newStatus);
+    return reply;
+}
+
+// Permanently removes a rep; returns the server's reply
+async function removeRep(repId) {
+    const reply = await sendRepAction({ action: "remove", repId: repId });
+    if (reply.ok === false) {
+        return reply;
+    }
+    deleteRepData(repId);
+    return reply;
+}
