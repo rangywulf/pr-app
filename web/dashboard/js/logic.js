@@ -254,3 +254,18 @@ async function giveBonusPoints(repId, points, reason) {
     addTransaction(repId, null, points, `Bonus: ${reason}`);
     return reply;
 }
+
+
+// Total points a rep has redeemed, leaving out refunded ones
+// (redemptions are negative; a refund adds a "Reversed:" row that cancels one out)
+function calculateRedeemed(repId) {
+    let total = 0;
+    for (const t of getHistory(repId)) {
+        if (t.amount < 0) {
+            total += -t.amount;
+        } else if (t.reason.startsWith("Reversed:")) {
+            total -= t.amount;
+        }
+    }
+    return total;
+}

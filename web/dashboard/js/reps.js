@@ -7,7 +7,7 @@ let currentRep = null;
 function fillRepCount() {
     const allReps = getReps();
     const repCount = document.getElementById("rep-count");
-    repCount.textContent = `${allReps.length} reps`;
+    repCount.textContent = allReps.length === 1 ? "1 rep" : `${allReps.length} reps`;
 }
 
 // Fills the reps table with one row per rep, or "No reps found"
@@ -75,7 +75,7 @@ function fillPanelStats(rep) {
     const postsStat = document.getElementById("panel-posts");
     postsStat.textContent = getPostsForRep(rep.id).filter(post => post.status === "approved").length;
     const redeemedStat = document.getElementById("panel-redeemed");
-    redeemedStat.textContent = calculateEarned(rep.id) - calculateBalance(rep.id);
+    redeemedStat.textContent = calculateRedeemed(rep.id);
 }
 
 // Side panel: point history (earned and redeemed), or "No history yet"
