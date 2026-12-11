@@ -47,6 +47,9 @@ function fillPanelHeader(rep) {
     prCode.textContent = rep.prCode;
     const statusSelect = document.getElementById("panel-status-select");
     statusSelect.value = rep.status;
+    
+    // Bonus points are only for Active reps
+    document.getElementById("give-bonus").classList.toggle("hidden", rep.status !== "active");
 }
 
 // Side panel: one icon per social account, or "No social accounts yet"
@@ -265,6 +268,38 @@ function setUpRemoveRep() {
     });
 }
 
+// Give bonus points button: popup with points and a reason, saved to the database first
+function setUpBonusPoints() {
+    const modal = document.getElementById("bonus-modal");
+    const form = document.getElementById("bonus-form");
+    document.getElementById("give-bonus").addEventListener("click", function () {
+        document.getElementById("bonus-title").textContent = `Give bonus points to ${currentRep.name}`;
+        modal.showModal();
+    });
+    document.getElementById("cancel-bonus").addEventListener("click", function () {
+        modal.close();
+    });
+    // Clear the form every time the popup closes
+    modal.addEventListener("close", function () {
+        form.reset();
+    });
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const points = Number(document.getElementById("bonus-points").value);
+        const reason = document.getElementById("bonus-reason").value.trim();
+        const reply = await giveBonusPoints(currentRep.id, points, reason);
+        if (reply.ok === false) {
+            // Keep the popup open so the owner can fix it
+            showToast(reply.error);
+            return;
+        }
+        modal.close();
+        fillRepHistory(currentRep);
+        updateTable();
+        showToast(`${points} bonus points given`);
+    });
+}
+
 fillRepCount();
 setUpTabs();
 setUpSearch();
@@ -274,4 +309,5 @@ setUpAddRepModal();
 setUpAddRepForm();
 setUpStatusSelect();
 setUpRemoveRep();
+setUpBonusPoints();
 updateTable();

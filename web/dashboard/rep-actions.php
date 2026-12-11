@@ -124,6 +124,33 @@
             $stmt = $db->prepare("UPDATE reps SET status = ? WHERE id = ? AND shop_id = ?");
             $stmt->bind_param('sii', $status, $repId, $shopId);
             $stmt->execute();
+        
+        } elseif ($action === "bonus") {
+            // Owner gives an Active rep extra points with a reason
+            $repId = (int) ($input["repId"] ?? 0);
+            $points = filter_var($input["points"] ?? null, FILTER_VALIDATE_INT, array("options" => array("min_range" => 1, "max_range" => 1000)));
+            $reason = textOf($input["reason"] ?? null);
+            if ($points === false) {
+                throw new Exception("Points must be a whole number from 1 to 1000");
+            }
+            if ($reason === "" || mb_strlen($reason) > 100) {
+                throw new Exception("Add a reason (up to 100 characters)");
+            }
+
+            // The rep must belong to this shop and be Active (paused and inactive reps don't earn points)
+            $stmt = $db->prepare("SELECT id FROM reps WHERE id = ? AND shop_id = ? AND status = 'active'");
+            $stmt->bind_param('ii', $repId, $shopId);
+            $stmt->execute();
+            if ($stmt->get_result()->fetch_assoc() === null) {
+                throw new Exception("Bonus points can only go to Active reps");
+            }
+
+            // Add the points to their history (no post, so post_id is empty)
+            $fullReason = "Bonus: ".$reason;
+            $stmt = $db->prepare("INSERT INTO point_transactions (rep_id, post_id, amount, reason) VALUES (?, NULL, ?, ?)");
+            $stmt->bind_param('iis', $repId, $points, $fullReason);
+            $stmt->execute();
+            
         } elseif ($action === "remove") {
             // Permanently delete a rep and everything that belongs to them at this shop
             $repId = (int) ($input["repId"] ?? 0);

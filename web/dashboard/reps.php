@@ -172,6 +172,9 @@
                 </ul>
             </section>
 
+            <!-- Opens the Bonus points popup (only shows for Active reps) -->
+            <button type="button" class="button-link" id="give-bonus">Give bonus points</button>
+            
             <!-- Permanently deletes the rep (opens a confirm popup first) -->
             <button type="button" class="button-link button-secondary" id="remove-rep">Remove rep</button>
         </aside>
@@ -191,6 +194,25 @@
                 <div class="modal-actions">
                     <button type="button" id="cancel-add-rep" class="button-link button-secondary">Cancel</button>
                     <button type="submit" class="button-link">Save rep</button>
+                </div>
+            </form>
+        </dialog>
+        
+        <!-- Bonus points popup (the title is filled in by reps.js) -->
+        <dialog id="bonus-modal" class="modal">
+            <form id="bonus-form">
+                <h2 id="bonus-title">Give bonus points</h2>
+                <div class="form-field">
+                    <label for="bonus-points">Points</label>
+                    <input type="number" id="bonus-points" min="1" max="1000" required>
+                </div>
+                <div class="form-field">
+                    <label for="bonus-reason">Reason</label>
+                    <input type="text" id="bonus-reason" maxlength="100" placeholder="Great unboxing reel" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancel-bonus" class="button-link button-secondary">Cancel</button>
+                    <button type="submit" class="button-link">Give points</button>
                 </div>
             </form>
         </dialog>

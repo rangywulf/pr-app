@@ -244,3 +244,13 @@ async function removeRep(repId) {
     deleteRepData(repId);
     return reply;
 }
+
+// Gives an Active rep bonus points with a reason; returns the server's reply
+async function giveBonusPoints(repId, points, reason) {
+    const reply = await sendRepAction({ action: "bonus", repId: repId, points: points, reason: reason });
+    if (reply.ok === false) {
+        return reply;
+    }
+    addTransaction(repId, null, points, `Bonus: ${reason}`);
+    return reply;
+}
