@@ -90,6 +90,10 @@ async function approvePost(postId) {
     }
     updatePostStatus(postId, "approved");
     addTransaction(post.repId, postId, post.points, "Post logged");
+    const promo = getPromoById(post.promoId);
+    if (promo !== null && promo.bonusPoints > 0) {
+        addTransaction(post.repId, null, promo.bonusPoints, `Promo bonus: ${promo.name}`);
+    }
     return true;
 }
 
@@ -108,13 +112,17 @@ async function rejectPost(postId) {
 }
 
 // Adds a post from the shop owner: approved right away, with points; returns true if the server saved it
-async function addOwnerPost(repId, platform, url, date, points) {
-    const reply = await sendPostAction({ action: "add", repId: repId, platform: platform, url: url, date: date, points: points });
+async function addOwnerPost(repId, platform, url, date, points, promoId) {
+    const reply = await sendPostAction({ action: "add", repId: repId, platform: platform, url: url, date: date, points: points, promoId: promoId });
     if (reply.ok === false) {
         return false;
     }
-    const newId = addPost(repId, platform.toLowerCase(), url, "approved", date, "owner", points, reply.postId);
+    const newId = addPost(repId, platform.toLowerCase(), url, "approved", date, "owner", points, reply.postId, promoId);
     addTransaction(repId, newId, points, "Post logged by owner");
+    const promo = getPromoById(promoId);
+    if (promo !== null && promo.bonusPoints > 0) {
+        addTransaction(repId, null, promo.bonusPoints, `Promo bonus: ${promo.name}`);
+    }
     return true;
 }
 

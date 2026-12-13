@@ -18,8 +18,10 @@
         if ($action === "approve") {
             // Load the post, but only if it's pending AND belongs to this shop
             $postId = (int) ($input["postId"] ?? 0);
-            $stmt = $db->prepare("SELECT posts.rep_id, posts.points FROM posts
+            $stmt = $db->prepare("SELECT posts.rep_id, posts.points, promos.name AS promo_name, promos.bonus_points
+                FROM posts
                 JOIN reps ON posts.rep_id = reps.id
+                LEFT JOIN promos ON posts.promo_id = promos.id
                 WHERE posts.id = ? AND reps.shop_id = ? AND posts.status = 'pending'");
             $stmt->bind_param('ii', $postId, $shopId);
             $stmt->execute();
@@ -38,6 +40,14 @@
                 VALUES (?, ?, ?, 'Post logged')");
             $stmt->bind_param('iii', $post["rep_id"], $postId, $post["points"]);
             $stmt->execute();
+            
+            // Promo bonus, as its own row so the history shows it
+            if ($post["bonus_points"] !== null && $post["bonus_points"] > 0) {
+                $reason = "Promo bonus: ".$post["promo_name"];
+                $stmt = $db->prepare("INSERT INTO point_transactions (rep_id, post_id, amount, reason) VALUES (?, NULL, ?, ?)");
+                $stmt->bind_param('iis', $post["rep_id"], $post["bonus_points"], $reason);
+                $stmt->execute();
+            }
         } elseif ($action === "reject") {
             // Mark it rejected, but only if it's pending AND belongs to this shop
             $postId = (int) ($input["postId"] ?? 0);
@@ -56,6 +66,7 @@
             $url = trim($input["url"] ?? "");
             $date = $input["date"] ?? "";
             $points = (int) ($input["points"] ?? 0);
+            $promoId = (int) ($input["promoId"] ?? 0);
 
             // Check everything before saving
             $allowedPlatforms = array("youtube", "tiktok", "instagram", "facebook", "threads", "substack");
@@ -74,11 +85,25 @@
             if ($stmt->get_result()->fetch_assoc() === null) {
                 throw new Exception("Rep not found");
             }
+            
+            // Promo is optional: 0 means no promo, otherwise it must belong to this shop
+            $promo = null;
+            if ($promoId > 0) {
+                $stmt = $db->prepare("SELECT name, bonus_points FROM promos WHERE id = ? AND shop_id = ?");
+                $stmt->bind_param('ii', $promoId, $shopId);
+                $stmt->execute();
+                $promo = $stmt->get_result()->fetch_assoc();
+                if ($promo === null) {
+                    throw new Exception("Promo not found");
+                }
+            } else {
+                $promoId = null;
+            }
 
             // Save the post as approved, with the date the owner picked as the posted date
-            $stmt = $db->prepare("INSERT INTO posts (rep_id, platform, url, points, detected_by, status, submitted_at, reviewed_at)
-                VALUES (?, ?, ?, ?, 'owner', 'approved', ?, NOW())");
-            $stmt->bind_param('issis', $repId, $platform, $url, $points, $date);
+            $stmt = $db->prepare("INSERT INTO posts (rep_id, platform, url, points, detected_by, status, submitted_at, reviewed_at, promo_id)
+                VALUES (?, ?, ?, ?, 'owner', 'approved', ?, NOW(), ?)");
+            $stmt->bind_param('issisi', $repId, $platform, $url, $points, $date, $promoId);
             $stmt->execute();
             $newPostId = $db->insert_id;
 
@@ -87,7 +112,16 @@
                 VALUES (?, ?, ?, 'Post logged by owner')");
             $stmt->bind_param('iii', $repId, $newPostId, $points);
             $stmt->execute();
-            $reply["postID"] = $newPostId; 
+            
+            // Promo bonus, as its own row so the history shows it
+            if ($promo !== null && $promo["bonus_points"] > 0) {
+                $reason = "Promo bonus: ".$promo["name"];
+                $stmt = $db->prepare("INSERT INTO point_transactions (rep_id, post_id, amount, reason) VALUES (?, NULL, ?, ?)");
+                $stmt->bind_param('iis', $repId, $promo["bonus_points"], $reason);
+                $stmt->execute();
+            }
+            
+            $reply["postId"] = $newPostId; 
         } else {
             throw new Exception("Unknown action");
         }

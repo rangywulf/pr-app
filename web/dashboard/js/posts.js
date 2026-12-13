@@ -44,11 +44,17 @@ function fillPostsTable(postList) {
         if (post.reviewedDate) {
             reviewed = formatDate(post.reviewedDate);
         }
+        let promoName = "";
+        const promo = getPromoById(post.promoId);
+        if (promo !== null) {
+            promoName = escapeHtml(promo.name);
+        }
         row.innerHTML = `<td>${escapeHtml(getRepById(post.repId).name)}</td>
                         <td>${escapeHtml(post.platform)}</td>
                         <td>${formatDate(post.date)}</td>
                         <td>${reviewed}</td>
                         <td>${getSourceLabel(post.source)}</td>
+                        <td>${promoName}</td>
                         <td>+${post.points}</td>
                         <td class="status-col"><span class="badge badge-${escapeHtml(post.status)}">${escapeHtml(post.status)}</span></td>`;
         tableBody.appendChild(row);
@@ -177,6 +183,14 @@ function fillRepOptions() {
     }
 }
 
+// Fills the Promo dropdown in the Add post popup
+function fillPromoOptions() {
+    const promoSelect = document.getElementById("new-post-promo");
+    for (const promo of promos) {
+        promoSelect.innerHTML += `<option value="${promo.id}">${escapeHtml(promo.name)}</option>`;
+    }
+}
+
 // Saves a new post from the Add post popup
 function setUpAddPostForm() {
     const form = document.getElementById("add-post-form");
@@ -188,7 +202,8 @@ function setUpAddPostForm() {
         const url = document.getElementById("new-post-link").value;
         const date = document.getElementById("new-post-date").value;
         const points = Number(document.getElementById("new-post-points").value);
-        const saved = await addOwnerPost(repId, platform, url, date, points);
+        const promoId = Number(document.getElementById("new-post-promo").value);
+        const saved = await addOwnerPost(repId, platform, url, date, points, promoId);
         if (saved === false) {
             showToast("Couldn't add that post");
             return;
@@ -247,6 +262,7 @@ setUpTabs();
 setUpCardButtons();
 setUpAddPostModal();
 fillRepOptions();
+fillPromoOptions();
 setUpAddPostForm();
 setUpApproveAll();
 updateCards();

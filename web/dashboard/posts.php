@@ -36,9 +36,18 @@
     $postRows = fetchForShop($db, "SELECT posts.id, posts.rep_id AS repId, posts.platform,
         posts.url, posts.status, DATE(posts.submitted_at) AS date,
         posts.detected_by AS source, posts.points,
+        posts.promo_id AS promoId,
         DATE(posts.reviewed_at) AS reviewedDate
         FROM posts JOIN reps ON posts.rep_id = reps.id
         WHERE reps.shop_id = ?", $shopId);
+
+    // This shop's promos (for the Add post dropdown and the badge)
+    $promoRows = fetchForShop($db, "SELECT promos.id, promos.name, promos.starts_on AS startDate,
+        promos.ends_on AS endDate,
+        promos.bonus_points AS bonusPoints
+        FROM promos
+        WHERE shop_id = ?
+        ORDER BY startDate DESC", $shopId);
 
     // Their points history (approving a post adds to it)
     $transactionRows = fetchForShop($db, "SELECT point_transactions.id,
@@ -52,6 +61,7 @@
     $postspage->data = "const reps = ".json_encode($repRows, JSON_HEX_TAG).";
         const posts = ".json_encode($postRows, JSON_HEX_TAG).";
         const transactions = ".json_encode($transactionRows, JSON_HEX_TAG).";
+        const promos = ".json_encode($promoRows, JSON_HEX_TAG).";
         const socialAccounts = [];";
 
     $postspage->heading = '
@@ -100,6 +110,7 @@
                         <th>Posted</th>
                         <th>Reviewed</th>
                         <th>Source</th>
+                        <th>Promo</th>
                         <th>Points</th>
                         <th class="status-col">Status</th>
                     </tr>
@@ -127,6 +138,12 @@
                         <option value="TikTok">TikTok</option>
                         <option value="YouTube">YouTube</option>
                         <option value="Substack">Substack</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="new-post-promo">Promo (optional)</label>
+                    <select id="new-post-promo">
+                        <option value="">No promo</option>
                     </select>
                 </div>
                 <div class="form-field">
