@@ -49,12 +49,18 @@ function fillPostsTable(postList) {
         if (promo !== null) {
             promoName = escapeHtml(promo.name);
         }
+        let productName = "";
+        const product = getProductById(post.productId);
+        if (product !== null) {
+            productName = escapeHtml(product.name);
+        }
         row.innerHTML = `<td>${escapeHtml(getRepById(post.repId).name)}</td>
                         <td>${escapeHtml(post.platform)}</td>
                         <td>${formatDate(post.date)}</td>
                         <td>${reviewed}</td>
                         <td>${getSourceLabel(post.source)}</td>
                         <td>${promoName}</td>
+                        <td>${productName}</td>
                         <td>+${post.points}</td>
                         <td class="status-col"><span class="badge badge-${escapeHtml(post.status)}">${escapeHtml(post.status)}</span></td>`;
         tableBody.appendChild(row);
@@ -74,10 +80,14 @@ function fillPendingCount() {
     }
 }
 
-// Returns all posts, or only the ones with this status
+// Returns all posts, only campaign posts (promo or product), or only the ones with this status
 function filterPostsByStatus(status) {
     if (status === "all") {
         return getPosts();
+    }
+    if (status === "promo") {
+        // promoId / productId are null (or 0) when a post has none
+        return getPosts().filter(post => post.promoId || post.productId);
     }
     return getPostsByStatus(status);
 }
@@ -99,7 +109,7 @@ function updateCards() {
     }
     const statusCells = document.querySelectorAll(".status-col");
     for (const cell of statusCells) {
-        if (status === "all") {
+        if (status === "all" || status === "promo") {
             cell.classList.remove("hidden");
         } else {
             cell.classList.add("hidden");
@@ -191,6 +201,14 @@ function fillPromoOptions() {
     }
 }
 
+// Fills the Product dropdown in the Add post popup
+function fillProductOptions() {
+    const productSelect = document.getElementById("new-post-product");
+    for (const product of products) {
+        productSelect.innerHTML += `<option value="${product.id}">${escapeHtml(product.name)}</option>`;
+    }
+}
+
 // Saves a new post from the Add post popup
 function setUpAddPostForm() {
     const form = document.getElementById("add-post-form");
@@ -203,7 +221,8 @@ function setUpAddPostForm() {
         const date = document.getElementById("new-post-date").value;
         const points = Number(document.getElementById("new-post-points").value);
         const promoId = Number(document.getElementById("new-post-promo").value);
-        const saved = await addOwnerPost(repId, platform, url, date, points, promoId);
+        const productId = Number(document.getElementById("new-post-product").value);
+        const saved = await addOwnerPost(repId, platform, url, date, points, promoId, productId);
         if (saved === false) {
             showToast("Couldn't add that post");
             return;
@@ -263,6 +282,7 @@ setUpCardButtons();
 setUpAddPostModal();
 fillRepOptions();
 fillPromoOptions();
+fillProductOptions();
 setUpAddPostForm();
 setUpApproveAll();
 updateCards();

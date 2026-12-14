@@ -37,6 +37,7 @@
         posts.url, posts.status, DATE(posts.submitted_at) AS date,
         posts.detected_by AS source, posts.points,
         posts.promo_id AS promoId,
+        posts.product_id AS productId,
         DATE(posts.reviewed_at) AS reviewedDate
         FROM posts JOIN reps ON posts.rep_id = reps.id
         WHERE reps.shop_id = ?", $shopId);
@@ -48,6 +49,13 @@
         FROM promos
         WHERE shop_id = ?
         ORDER BY startDate DESC", $shopId);
+
+    
+    // This shop's featured products (for the Add post dropdown and the table)
+    $productRows = fetchForShop($db, "SELECT id, name
+        FROM featured_products
+        WHERE shop_id = ?
+        ORDER BY name", $shopId);
 
     // Their points history (approving a post adds to it)
     $transactionRows = fetchForShop($db, "SELECT point_transactions.id,
@@ -62,6 +70,7 @@
         const posts = ".json_encode($postRows, JSON_HEX_TAG).";
         const transactions = ".json_encode($transactionRows, JSON_HEX_TAG).";
         const promos = ".json_encode($promoRows, JSON_HEX_TAG).";
+        const products = ".json_encode($productRows, JSON_HEX_TAG).";
         const socialAccounts = [];";
 
     $postspage->heading = '
@@ -85,6 +94,7 @@
                     id="pending-count"></span></button>
             <button type="button" class="tab" data-status="approved">Approved</button>
             <button type="button" class="tab" data-status="rejected">Rejected</button>
+            <button type="button" class="tab" data-status="promo">Campaigns</button>
             <button type="button" class="tab" data-status="all">All</button>
         </div>
 
@@ -100,7 +110,7 @@
             </div>
         </section>
 
-        <!-- Posts table (Approved, Rejected, All), rows filled in by posts.js -->
+        <!-- Posts table (Approved, Rejected, Campaigns, All), rows filled in by posts.js -->
         <div class="panel" id="posts-table-panel">
             <table class="data-table" id="posts-table">
                 <thead>
@@ -111,6 +121,7 @@
                         <th>Reviewed</th>
                         <th>Source</th>
                         <th>Promo</th>
+                        <th>Product</th>
                         <th>Points</th>
                         <th class="status-col">Status</th>
                     </tr>
@@ -144,6 +155,12 @@
                     <label for="new-post-promo">Promo (optional)</label>
                     <select id="new-post-promo">
                         <option value="">No promo</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="new-post-product">Product (optional)</label>
+                    <select id="new-post-product">
+                        <option value="">No product</option>
                     </select>
                 </div>
                 <div class="form-field">

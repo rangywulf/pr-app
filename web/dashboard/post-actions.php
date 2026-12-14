@@ -67,6 +67,7 @@
             $date = $input["date"] ?? "";
             $points = (int) ($input["points"] ?? 0);
             $promoId = (int) ($input["promoId"] ?? 0);
+            $productId = (int) ($input["productId"] ?? 0);
 
             // Check everything before saving
             $allowedPlatforms = array("youtube", "tiktok", "instagram", "facebook", "threads", "substack");
@@ -99,11 +100,23 @@
             } else {
                 $promoId = null;
             }
+            
+            // Product is optional too: 0 means no product, otherwise it must belong to this shop (no bonus points)
+            if ($productId > 0) {
+                $stmt = $db->prepare("SELECT id FROM featured_products WHERE id = ? AND shop_id = ?");
+                $stmt->bind_param('ii', $productId, $shopId);
+                $stmt->execute();
+                if ($stmt->get_result()->fetch_assoc() === null) {
+                    throw new Exception("Product not found");
+                }
+            } else {
+                $productId = null;
+            }
 
             // Save the post as approved, with the date the owner picked as the posted date
-            $stmt = $db->prepare("INSERT INTO posts (rep_id, platform, url, points, detected_by, status, submitted_at, reviewed_at, promo_id)
-                VALUES (?, ?, ?, ?, 'owner', 'approved', ?, NOW(), ?)");
-            $stmt->bind_param('issisi', $repId, $platform, $url, $points, $date, $promoId);
+            $stmt = $db->prepare("INSERT INTO posts (rep_id, platform, url, points, detected_by, status, submitted_at, reviewed_at, promo_id, product_id)
+                VALUES (?, ?, ?, ?, 'owner', 'approved', ?, NOW(), ?, ?)");
+            $stmt->bind_param('issisii', $repId, $platform, $url, $points, $date, $promoId, $productId);
             $stmt->execute();
             $newPostId = $db->insert_id;
 

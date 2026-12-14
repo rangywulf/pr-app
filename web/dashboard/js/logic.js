@@ -112,12 +112,12 @@ async function rejectPost(postId) {
 }
 
 // Adds a post from the shop owner: approved right away, with points; returns true if the server saved it
-async function addOwnerPost(repId, platform, url, date, points, promoId) {
-    const reply = await sendPostAction({ action: "add", repId: repId, platform: platform, url: url, date: date, points: points, promoId: promoId });
+async function addOwnerPost(repId, platform, url, date, points, promoId, productId) {
+    const reply = await sendPostAction({ action: "add", repId: repId, platform: platform, url: url, date: date, points: points, promoId: promoId, productId: productId });
     if (reply.ok === false) {
         return false;
     }
-    const newId = addPost(repId, platform.toLowerCase(), url, "approved", date, "owner", points, reply.postId, promoId);
+    const newId = addPost(repId, platform.toLowerCase(), url, "approved", date, "owner", points, reply.postId, promoId, productId);
     addTransaction(repId, newId, points, "Post logged by owner");
     const promo = getPromoById(promoId);
     if (promo !== null && promo.bonusPoints > 0) {

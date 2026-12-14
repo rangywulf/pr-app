@@ -69,6 +69,7 @@ h3 {
     display: flex;
     gap: var(--space-xs);
     margin-bottom: var(--space-md);
+    align-items: center;
 }
 
 /* Each tab: plain text button with rounded ends */
@@ -622,6 +623,14 @@ h3 {
 /* Fades a card out after it's approved or rejected */
 .post-card.fading-out {
     opacity: 0;
+}
+
+/* Promo filter: sits on the tabs row, pushed to the right, label beside the box */
+.promo-filter {
+    flex-direction: row;
+    align-items: center;
+    margin-left: auto;
+    margin-bottom: 0;
 }
 
 /* ---------- Popups ---------- */

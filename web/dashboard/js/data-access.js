@@ -99,6 +99,15 @@ function getPromoById(id) {
     return promo;
 }
 
+// Returns one featured product by id, or null if not found
+function getProductById(id) {
+    const product = products.find(product => product.id === id);
+    if (product === undefined) {
+        return null;
+    }
+    return product;
+}
+
 // Changes one post's status and saves today as its reviewed date
 function updatePostStatus(postId, newStatus) {
     const post = posts.find(post => post.id === postId);
@@ -140,13 +149,13 @@ function addRedemption(repId, rewardId, points, source, note, status, date, id) 
 }
 
 // Adds a new post and returns its id (gets today's reviewed date unless it's pending)
-function addPost(repId, platform, url, status, date, source, points, id, promoId) {
+function addPost(repId, platform, url, status, date, source, points, id, promoId, productId) {
     const newId = id ?? posts.length + 1;
     let reviewedDate = null;
     if (status !== "pending") {
         reviewedDate = new Date().toLocaleDateString("en-CA");
     }
-    posts.push({ id: newId, repId: repId, platform: platform, url: url, status: status, date: date, source: source, points: points, promoId: promoId, reviewedDate: reviewedDate });
+    posts.push({ id: newId, repId: repId, platform: platform, url: url, status: status, date: date, source: source, points: points, promoId: promoId, productId: productId, reviewedDate: reviewedDate });
     return newId;
 }
 
