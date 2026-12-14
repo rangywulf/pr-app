@@ -118,8 +118,9 @@
 
             if ($rewardId !== null) {
                 // Catalog reward: use its cost from the database, never a cost sent by the browser
+                // (only rewards still offered; ones removed in Settings are hidden with is_active = 0)
                 $rewardId = (int) $rewardId;
-                $stmt = $db->prepare("SELECT name, point_cost FROM rewards WHERE id = ? AND shop_id = ?");
+                $stmt = $db->prepare("SELECT name, point_cost FROM rewards WHERE id = ? AND shop_id = ? AND is_active = 1");
                 $stmt->bind_param('ii', $rewardId, $shopId);
                 $stmt->execute();
                 $reward = $stmt->get_result()->fetch_assoc();
@@ -131,12 +132,16 @@
         } else {
             // Custom reward: use the typed points and description
             $points = (int) ($input["points"] ?? 0);
-            $note = trim($input["note"] ?? "");
+            // Anything that isn't plain text (like an array) becomes blank
+            $note = is_string($input["note"] ?? null) ? trim($input["note"]) : "";
             if ($points < 1 || $points > 1000) {
                 throw new Exception("Points must be between 1 and 1000");
             }
             if ($note === "") {
                 throw new Exception("Add a reward description");
+            }
+            if (mb_strlen($note) > 255) {
+                throw new Exception("The reward description can be up to 255 characters");
             }
             $label = "Custom: ".$note;
         }

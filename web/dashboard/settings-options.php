@@ -40,3 +40,9 @@
 
     // Retention dropdown
     $retentionYears = [1, 2, 3];
+
+    // Reward type dropdown (these are the exact words saved in rewards.type)
+    $rewardTypes = ["Product", "Bundle", "Store credit"];
+
+    // How many empty "add a reward" rows the Settings page shows
+    $newRewardRows = 2;

@@ -118,7 +118,7 @@ if (!in_array($retention, $retentionYears, true)) {
 }
 
 
-// ============ 2. Check the lists (the 4 extra tables) ============
+// ============ 2. Check the lists (the extra tables) ============
 
 // Point values: one whole number per platform
 $pointsInput = is_array($_POST['points'] ?? null) ? $_POST['points'] : [];
@@ -190,6 +190,53 @@ foreach (preg_split('/\R/', cleanField('hashtags')) as $line) {
     $hashtagList[] = $tag;
 }
 $hashtagList = array_values(array_unique($hashtagList));
+
+// Rewards: rows with an id are existing rewards (update or hide); rows without one are new
+// A new row with no name and no points is just an empty row, so it's skipped
+$rewardsInput = is_array($_POST['rewards'] ?? null) ? $_POST['rewards'] : [];
+$rewardUpdates = [];                     // [[id, name, type, cost, order], ...]
+$rewardHides = [];                       // [id, ...] (Remove was checked)
+$rewardInserts = [];                     // [[name, type, cost, order], ...]
+$rewardOrder = 0;
+foreach ($rewardsInput as $row) {
+    if (!is_array($row)) {
+        continue;
+    }
+    $rewardId = filter_var(textOf($row['id'] ?? null), FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
+    $name     = textOf($row['name'] ?? null);
+    $type     = textOf($row['type'] ?? null);
+    $costText = textOf($row['point_cost'] ?? null);
+    $remove   = textOf($row['remove'] ?? null) === "1";
+
+    // Existing reward with Remove checked: hide it (no other checks needed)
+    if ($rewardId !== false && $remove) {
+        $rewardHides[] = $rewardId;
+        continue;
+    }
+    // Empty new row: nothing to add
+    if ($rewardId === false && $name === "" && $costText === "") {
+        continue;
+    }
+
+    $label = $name !== "" ? "Reward \"$name\"" : "A reward";
+    if ($name === "" || mb_strlen($name) > 100) {
+        $errors[] = "$label needs a name (up to 100 characters).";
+    }
+    if (!in_array($type, $rewardTypes, true)) {
+        $errors[] = "$label: pick a type from the list.";
+    }
+    $cost = filter_var($costText, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1, "max_range" => 100000]]);
+    if ($cost === false) {
+        $errors[] = "$label: points must be a whole number from 1 to 100000.";
+    }
+
+    if ($rewardId !== false) {
+        $rewardUpdates[] = [$rewardId, $name, $type, $cost, $rewardOrder];
+    } else {
+        $rewardInserts[] = [$name, $type, $cost, $rewardOrder];
+    }
+    $rewardOrder++;
+}
 
 
 // ============ 3. Check the logo (only check here; it's moved after saving) ============
@@ -293,6 +340,26 @@ try {
     $stmt = $db->prepare("INSERT INTO shop_hashtags (shop_id, hashtag, sort_order) VALUES (?, ?, ?)");
     foreach ($hashtagList as $order => $tag) {
         $stmt->bind_param("isi", $shopId, $tag, $order);
+        $stmt->execute();
+    }
+
+    // 5f. Rewards. Never deleted, because past redemptions point to them by id:
+    //     edits keep the same row, Remove hides it, new ones are added
+    //     (every UPDATE checks shop_id, so one shop can't change another shop's rewards)
+    $stmt = $db->prepare("UPDATE rewards SET name = ?, type = ?, point_cost = ?, sort_order = ?, is_active = 1
+        WHERE id = ? AND shop_id = ?");
+    foreach ($rewardUpdates as [$rewardId, $name, $type, $cost, $order]) {
+        $stmt->bind_param("ssiiii", $name, $type, $cost, $order, $rewardId, $shopId);
+        $stmt->execute();
+    }
+    $stmt = $db->prepare("UPDATE rewards SET is_active = 0 WHERE id = ? AND shop_id = ?");
+    foreach ($rewardHides as $rewardId) {
+        $stmt->bind_param("ii", $rewardId, $shopId);
+        $stmt->execute();
+    }
+    $stmt = $db->prepare("INSERT INTO rewards (shop_id, name, type, point_cost, sort_order, is_active) VALUES (?, ?, ?, ?, ?, 1)");
+    foreach ($rewardInserts as [$name, $type, $cost, $order]) {
+        $stmt->bind_param("issii", $shopId, $name, $type, $cost, $order);
         $stmt->execute();
     }
 

@@ -28,6 +28,10 @@
     $hashtagRows = fetchForShop($db, "SELECT hashtag FROM shop_hashtags WHERE shop_id = ? ORDER BY sort_order", $shopId);
     $hashtags = implode("\n", array_column($hashtagRows, 'hashtag'));
 
+    // 6. Rewards reps can redeem (hidden ones aren't shown; they only stay for old redemptions)
+    $rewards = fetchForShop($db, "SELECT id, name, type, point_cost FROM rewards
+        WHERE shop_id = ? AND is_active = 1 ORDER BY sort_order, id", $shopId);
+
     // Escape a value for HTML; NULL becomes "" (security checklist #7)
     function e($value) {
         return htmlspecialchars($value ?? "", ENT_QUOTES);
@@ -165,6 +169,49 @@
             </div>
         </section>
 
+        <section class="panel settings-panel" id="rewards">
+            <h2 class="panel-title">Rewards</h2>
+            <p class="field-hint">What reps can redeem their points for. Removing a reward hides it from reps; past redemptions keep its name.</p>
+
+            <div class="reward-row reward-row-header">
+                <span>Reward</span>
+                <span>Type</span>
+                <span>Points</span>
+                <span>Remove</span>
+            </div>
+
+            <!-- One row per current reward (the hidden id tells save-settings.php which row to update) -->
+            <?php foreach ($rewards as $i => $reward): ?>
+            <div class="reward-row">
+                <input type="hidden" name="rewards[<?= $i ?>][id]" value="<?= (int) $reward['id'] ?>">
+                <input type="text" name="rewards[<?= $i ?>][name]" value="<?= e($reward['name']) ?>" maxlength="100" aria-label="Reward name" required>
+                <select name="rewards[<?= $i ?>][type]" aria-label="Reward type">
+                    <?php foreach ($rewardTypes as $type): ?>
+                        <option value="<?= e($type) ?>" <?= isSelected($reward['type'], $type) ?>><?= e($type) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input type="number" name="rewards[<?= $i ?>][point_cost]" value="<?= (int) $reward['point_cost'] ?>" min="1" max="100000" aria-label="Points" required>
+                <label class="reward-remove"><input type="checkbox" name="rewards[<?= $i ?>][remove]" value="1"> Remove</label>
+            </div>
+            <?php endforeach; ?>
+
+            <!-- Empty rows for adding new rewards (left blank = nothing added) -->
+            <?php for ($n = 0; $n < $newRewardRows; $n++): ?>
+                <?php $i = count($rewards) + $n; ?>
+            <div class="reward-row">
+                <input type="hidden" name="rewards[<?= $i ?>][id]" value="">
+                <input type="text" name="rewards[<?= $i ?>][name]" value="" maxlength="100" placeholder="New reward" aria-label="New reward name">
+                <select name="rewards[<?= $i ?>][type]" aria-label="New reward type">
+                    <?php foreach ($rewardTypes as $type): ?>
+                        <option value="<?= e($type) ?>"><?= e($type) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input type="number" name="rewards[<?= $i ?>][point_cost]" value="" min="1" max="100000" placeholder="Points" aria-label="New reward points">
+                <span></span>
+            </div>
+            <?php endfor; ?>
+        </section>
+
         <section class="panel settings-panel" id="perks">
             <h2 class="panel-title">Join page perks</h2>
             <p class="field-hint">The reasons to join beyond points. These show in the "What you get" section of your Join page.</p>
@@ -263,7 +310,7 @@
     <script>
         // Show the toast once the page (and ui.js) has loaded
         window.addEventListener("load", function () {
-            showToast(<?= json_encode($toast) ?>);
+            showToast(<?= json_encode($toast, JSON_HEX_TAG) ?>);
         });
     </script>
     <?php endif; ?>

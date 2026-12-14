@@ -955,6 +955,44 @@ a.tab {
     border-radius: 6px;
 }
 
+/* Each reward on one line: name, type, points, then the Remove checkbox */
+.reward-row {
+    display: grid;
+    grid-template-columns: 1fr 160px 110px 90px;
+    gap: var(--space-sm);
+    align-items: center;
+    max-width: 800px;
+    margin-bottom: var(--space-xs);
+}
+
+/* Column labels above the reward rows */
+.reward-row-header {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    margin-top: var(--space-sm);
+    margin-bottom: 4px;
+}
+
+/* Reward boxes match the other fields */
+.reward-row input[type="text"],
+.reward-row input[type="number"],
+.reward-row select {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    padding: var(--space-xs);
+    border: 1px solid var(--color-text-muted);
+    border-radius: 6px;
+}
+
+/* Remove checkbox and its word on one line */
+.reward-remove {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+}
+
 /* Small image preview in the Brand files table */
 .file-thumb {
     width: 64px;

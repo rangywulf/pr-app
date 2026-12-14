@@ -167,10 +167,13 @@ function fillRepOptions() {
     }
 }
 
-// Fills the Reward dropdown with every reward, plus a Custom choice at the end
+// Fills the Reward dropdown with every reward still offered (not hidden in Settings), plus a Custom choice at the end
 function fillRewardOptions() {
     const rewardSelect = document.getElementById("redeem-reward");
     for (const reward of getRewards()) {
+        if (Number(reward.isActive) === 0) {
+            continue;
+        }
         rewardSelect.innerHTML += `<option value="${reward.id}">${escapeHtml(reward.name)} (${reward.pointCost} pts)</option>`;
     }
     rewardSelect.innerHTML += `<option value="custom">Custom</option>`;

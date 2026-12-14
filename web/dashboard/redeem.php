@@ -21,9 +21,10 @@
         WHERE reps.shop_id = ?", $shopId);
 
     // This shop's rewards, shaped like the rewards array in data.js
+    // (hidden ones are included so old redemptions still show their name; redeem.js leaves them out of the dropdown)
     $rewardRows = fetchForShop($db, "SELECT id, name, type, point_cost AS pointCost,
-        shopify_product_id AS shopifyProductId
-        FROM rewards WHERE shop_id = ?", $shopId);
+        shopify_product_id AS shopifyProductId, is_active AS isActive
+        FROM rewards WHERE shop_id = ? ORDER BY sort_order, id", $shopId);
 
     // This shop's redemptions, shaped like the redemptionRequests array in data.js
     $redemptionRows = fetchForShop($db, "SELECT redemption_requests.id,
