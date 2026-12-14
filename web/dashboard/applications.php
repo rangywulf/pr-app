@@ -1,6 +1,7 @@
 <?php
     require_once __DIR__."/page.php";
     require_once __DIR__."/db.php";
+    require_once __DIR__."/current-shop.php";
 
     // Make MySQL problems throw an exception so the catch can roll everything back
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -19,7 +20,8 @@
 
     // Builds the profile link for a social handle (Facebook is already a full link)
     function socialUrl($platform, $handle) {
-        $name = ltrim($handle, "@");
+        // rawurlencode keeps a handle like "me/../x" or "me?y" from changing where the link goes
+        $name = rawurlencode(ltrim($handle, "@"));
         if ($platform === "instagram") {
             return "https://www.instagram.com/".$name;
         } elseif ($platform === "tiktok") {
@@ -29,19 +31,39 @@
         } elseif ($platform === "threads") {
             return "https://www.threads.net/@".$name;
         }
-        return $handle;
+        // Facebook: the applicant typed the whole link, so only allow real web links
+        // (blocks things like "javascript:..." that would run code when clicked)
+        if (preg_match("#^https?://#i", $handle)) {
+            return $handle;
+        }
+        return "#";
     }
 
     // Approve or Reject was clicked
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $id = (int) $_POST['id'];
-        $action = $_POST['action'];
+        // The id must be a whole number above 0 (an array or text becomes false)
+        $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT, array("options" => array("min_range" => 1)));
+        // The action must be one of the two buttons (this value also goes into the redirect address)
+        $action = $_POST['action'] ?? '';
+        $allowedActions = array("approved", "rejected");
+        if ($id === false || !is_string($action) || !in_array($action, $allowedActions, true)) {
+            header("Location: applications.php?done=error");
+            exit;
+        }
 
         if ($action === "rejected") {
-            // Reject: only the status changes
-            $stmt = $db->prepare("UPDATE applications SET status = 'rejected', reviewed_at = NOW() WHERE id = ? AND status = 'pending'");
-            $stmt->bind_param('i', $id);
-            $stmt->execute();
+            // Reject: only the status changes (only this shop's pending applications)
+            try {
+                $stmt = $db->prepare("UPDATE applications SET status = 'rejected', reviewed_at = NOW()
+                    WHERE id = ? AND shop_id = ? AND status = 'pending'");
+                $stmt->bind_param('ii', $id, $shopId);
+                $stmt->execute();
+                if ($stmt->affected_rows === 0) {
+                    $action = "error";
+                }
+            } catch (Exception $e) {
+                $action = "error";
+            }
         } elseif ($action === "approved") {
             // Approve: create the rep in several tables, all or nothing
             try {
@@ -49,8 +71,8 @@
 
                 // a. Load the application being approved (only if it's still pending)
                 $stmt = $db->prepare("SELECT shop_id, name, email, instagram, tiktok, youtube, facebook, threads
-                    FROM applications WHERE id = ? AND status = 'pending'");
-                $stmt->bind_param('i', $id);
+                    FROM applications WHERE id = ? AND shop_id = ? AND status = 'pending'");
+                $stmt->bind_param('ii', $id, $shopId);
                 $stmt->execute();
                 $app = $stmt->get_result()->fetch_assoc();
                 if ($app === null) {
@@ -128,11 +150,11 @@
     // Which tab is open, from the address bar (Pending if there isn't one)
     $status = $_GET['status'] ?? 'pending';
     $allowedStatuses = array("pending", "approved", "rejected", "all");
-    if (!in_array($status, $allowedStatuses)) {
+    if (!is_string($status) || !in_array($status, $allowedStatuses, true)) {
         $status = "pending";
     }
 
-    // Read every application from the database, in the same column order as the old text file
+    // Read this shop's applications from the database, in the same column order as the old text file
     $query = "SELECT name, email,
         COALESCE(instagram, ''), COALESCE(tiktok, ''), COALESCE(youtube, ''),
         COALESCE(facebook, ''), COALESCE(threads, ''),
@@ -141,8 +163,12 @@
         COALESCE(referral_code_used, ''), why_join,
         submitted_at, status, id
         FROM applications
+        WHERE shop_id = ?
         ORDER BY submitted_at DESC";
-    $rows = $db->query($query)->fetch_all(MYSQLI_NUM);
+    $stmt = $db->prepare($query);
+    $stmt->bind_param('i', $shopId);
+    $stmt->execute();
+    $rows = $stmt->get_result()->fetch_all(MYSQLI_NUM);
 
     // $pending holds the pending ones (for the cards and the count)
     // $shown holds the ones for the open tab (for the table)
@@ -227,7 +253,7 @@
                         </div>
                         <div class="post-footer">
                             <form method="post" action="applications.php" class="post-actions application-form" data-name="<?= htmlspecialchars($application[0]) ?>">
-                                <input type="hidden" name="id" value="<?= $application[15] ?>">
+                                <input type="hidden" name="id" value="<?= (int) $application[15] ?>">
                                 <button type="submit" name="action" value="approved" class="button-link approve-button">Approve</button>
                                 <button type="submit" name="action" value="rejected" class="button-link button-secondary reject-button">Reject</button>
                             </form>

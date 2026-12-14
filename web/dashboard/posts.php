@@ -8,6 +8,7 @@
         }
 
         public function Display() {
+            $this->SendSecurityHeaders();
             $this->DisplayHeader();
             $this->DisplayMenu();
             echo '<main class="page-content">';

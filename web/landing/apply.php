@@ -9,6 +9,11 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
         exit;
     }
 
+    // Same safety headers as the dashboard (see page.php)
+    header("X-Content-Type-Options: nosniff");
+    header("X-Frame-Options: DENY");
+    header("Referrer-Policy: same-origin");
+
     require_once __DIR__."/../dashboard/db.php";
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -16,6 +21,10 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
     function cleanField($fieldName) {
         // If the field wasn't sent at all, use an empty string instead of crashing
         $value = $_POST[$fieldName] ?? "";
+        // Someone sent name[]=... (an array) to try to crash the page: treat it as blank
+        if (!is_string($value)) {
+            $value = "";
+        }
         // Swap tabs and line breaks for a single space (same as before)
         $value = preg_replace("/[\t\r\n]+/", " ", $value);
         // Remove extra spaces from the start and end
@@ -50,6 +59,30 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
     // Email must be filled in AND look like a real email address
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Please enter a valid email address.";
+    }
+
+    // Facebook is a full link, so it must be a real web address (blocks things like "javascript:...")
+    if ($facebook !== "" && (filter_var($facebook, FILTER_VALIDATE_URL) === false || !preg_match("#^https?://#i", $facebook))) {
+        $errors[] = "Please enter your Facebook link starting with https://";
+    }
+
+    // Length limits, so nobody can fill the database with huge answers
+    $maxLengths = [
+        "Name" => [$name, 100],
+        "Email" => [$email, 255],
+        "Instagram" => [$instagram, 100],
+        "TikTok" => [$tiktok, 100],
+        "YouTube" => [$youtube, 100],
+        "Facebook link" => [$facebook, 255],
+        "Threads" => [$threads, 100],
+        "Shop list" => [$shopList, 500],
+        "Referral code" => [$referral, 50],
+        "Why you want to join" => [$why, 2000],
+    ];
+    foreach ($maxLengths as $label => [$value, $max]) {
+        if (mb_strlen($value) > $max) {
+            $errors[] = $label." can be up to ".$max." characters.";
+        }
     }
 
     //Allowlist: the only answers these questions are allowed to have

@@ -19,11 +19,31 @@
         // Writes a script tag with the file's last-saved time on the end,
         // so every browser loads a fresh copy whenever the file changes
         public function ScriptTag($file) {
-            $version = filemtime(__DIR__."/js/".$file);
-            echo '<script src="js/'.$file.'?v='.$version.'" defer></script>';
+            // basename() keeps the file inside js/ (no "../" tricks), and a missing file is skipped instead of warning
+            $file = basename($file);
+            $path = __DIR__."/js/".$file;
+            if (!is_file($path)) {
+                return;
+            }
+            $version = filemtime($path);
+            echo '<script src="js/'.htmlspecialchars($file).'?v='.$version.'" defer></script>';
+        }
+
+        // Safety headers sent with every dashboard page (only if nothing has been printed yet)
+        public function SendSecurityHeaders() {
+            if (headers_sent()) {
+                return;
+            }
+            // Don't let the browser guess a file's type (a "picture" can't be run as a script)
+            header("X-Content-Type-Options: nosniff");
+            // Don't let other sites show the dashboard inside a frame (stops click-tricking)
+            header("X-Frame-Options: DENY");
+            // Don't send the dashboard's address to other sites when a link is clicked
+            header("Referrer-Policy: same-origin");
         }
 
         public function Display() {
+            $this->SendSecurityHeaders();
             $this->DisplayHeader();
             $this->DisplayMenu();
             echo $this->content;
@@ -38,7 +58,7 @@
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <title><?php echo $this->title; ?> | Shiver</title>
+                <title><?php echo htmlspecialchars($this->title); ?> | Shiver</title>
 
                 <!-- Google Fonts -->
                 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,7 +78,8 @@
                 <!-- Chart library and scripts -->
                 <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
                 <?php if ($this->data !== ""): ?>
-                    <!-- Real data from the database -->
+                    <!-- Real data from the database (each page builds this with json_encode(..., JSON_HEX_TAG),
+                         which turns < and > into codes so a value can never close this script tag) -->
                     <script><?php echo $this->data; ?></script>
                 <?php else: ?>
                     <!-- Fake sample data (pages not connected to the database yet) -->
@@ -92,10 +113,13 @@
         }
 
         public function DisplayButton($label, $url) {
+            // Escaped even though they're typed in this file, so it stays safe if they ever come from the database
+            $safeLabel = htmlspecialchars($label);
+            $safeUrl = htmlspecialchars($url);
             if ($label === $this->title) {
-                echo '<a href="'.$url.'" class="nav-link active" aria-current="page">'.$label.'</a>';
+                echo '<a href="'.$safeUrl.'" class="nav-link active" aria-current="page">'.$safeLabel.'</a>';
             } else {
-                echo '<a href="'.$url.'" class="nav-link">'.$label.'</a>';
+                echo '<a href="'.$safeUrl.'" class="nav-link">'.$safeLabel.'</a>';
             }
         }
 

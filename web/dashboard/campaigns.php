@@ -743,7 +743,7 @@
     <script>
         // Show the toast once the page (and ui.js) has loaded
         window.addEventListener("load", function () {
-            showToast(<?= json_encode($toast) ?>);
+            showToast(<?= json_encode($toast, JSON_HEX_TAG) ?>);
         });
     </script>
     <?php endif; ?>

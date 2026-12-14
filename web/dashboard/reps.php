@@ -40,27 +40,43 @@
         const posts = ".json_encode($postRows, JSON_HEX_TAG).";
         const transactions = ".json_encode($transactionRows, JSON_HEX_TAG).";";
 
-    $search = trim($_GET['search'] ?? '');
+    // Search box (form sends ?search=...). Checked like apply.php:
+    // only plain text, trimmed, max 100 characters, prepared statement, every value escaped
+    $search = $_GET['search'] ?? '';
+    if (!is_string($search)) {
+        // Someone sent ?search[]=... (an array) to try to crash the page
+        $search = '';
+    }
+    $search = mb_substr(trim($search), 0, 100);
     $results = '';
     if ($search !== '') {
-        $query = "SELECT users.name, users.email, reps.pr_code FROM reps JOIN users ON reps.user_id = users.id WHERE users.name LIKE ?";
+        // Only this shop's reps (before, every shop's reps showed up)
+        $query = "SELECT users.name, users.email, reps.pr_code
+            FROM reps JOIN users ON reps.user_id = users.id
+            WHERE reps.shop_id = ? AND users.name LIKE ?
+            ORDER BY users.name";
         $stmt = $db->prepare($query);
-        $like = "%".$search."%";
-        $stmt->bind_param('s',  $like);
+        // % and _ are LIKE wildcards, so put a \ in front of them to search for the actual characters
+        $like = "%".addcslashes($search, "%_\\")."%";
+        $stmt->bind_param('is', $shopId, $like);
         $stmt->execute();
         $rows = $stmt->get_result();
         $results.='<div class="panel">';
-        $results.='<h2>Search results</h2>';
-        $results.='<table class="data-table">';
-        $results.='<tr><th>Rep</th><th>Email</th><th>PR code</th></tr>';
-        while ($row = $rows->fetch_assoc()) {
-            $results.='<tr>';
-            $results.='<td>'.htmlspecialchars($row['name']).'</td>';
-            $results.='<td>'.htmlspecialchars($row['email']).'</td>';
-            $results.='<td>'.htmlspecialchars($row['pr_code']).'</td>';
-            $results.='</tr>';
+        $results.='<h2>Search results for "'.htmlspecialchars($search).'"</h2>';
+        if ($rows->num_rows === 0) {
+            $results.='<p>No reps found.</p>';
+        } else {
+            $results.='<table class="data-table">';
+            $results.='<tr><th>Rep</th><th>Email</th><th>PR code</th></tr>';
+            while ($row = $rows->fetch_assoc()) {
+                $results.='<tr>';
+                $results.='<td>'.htmlspecialchars($row['name']).'</td>';
+                $results.='<td>'.htmlspecialchars($row['email']).'</td>';
+                $results.='<td>'.htmlspecialchars($row['pr_code']).'</td>';
+                $results.='</tr>';
+            }
+            $results.='</table>';
         }
-        $results.='</table>';
         $results.='</div>';
     }
 
@@ -90,7 +106,7 @@
         <!-- Search and sort -->
         <form class="toolbar" method="get" action="reps.php">
             <input type="search" id="rep-search" class="search-input" name="search" placeholder="Search reps"
-                aria-label="Search reps">
+                aria-label="Search reps" maxlength="100">
             <select id="rep-sort" class="sort-select" aria-label="Sort reps">
                 <option value="name">Sort: Name (A to Z)</option>
                 <option value="points">Sort: Most points</option>
