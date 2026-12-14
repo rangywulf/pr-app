@@ -124,6 +124,7 @@
                         <th>Product</th>
                         <th>Points</th>
                         <th class="status-col">Status</th>
+                        <th><span class="sr-only">Remove</span></th>
                     </tr>
                 </thead>
                 <tbody id="posts-table-body"></tbody>
@@ -190,6 +191,16 @@
             <div class="modal-actions">
                 <button type="button" id="confirm-cancel" class="button-link button-secondary">Cancel</button>
                 <button type="button" id="confirm-approve" class="button-link">Approve</button>
+            </div>
+        </dialog>
+
+        <!-- Remove post confirm box (title and note filled in by posts.js) -->
+        <dialog id="remove-modal" class="modal">
+            <h2 id="remove-title">Remove this post?</h2>
+            <p id="remove-note"></p>
+            <div class="modal-actions">
+                <button type="button" id="remove-cancel" class="button-link button-secondary">Cancel</button>
+                <button type="button" id="remove-confirm" class="button-link">Remove</button>
             </div>
         </dialog>
 

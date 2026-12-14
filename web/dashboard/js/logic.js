@@ -92,7 +92,7 @@ async function approvePost(postId) {
     addTransaction(post.repId, postId, post.points, "Post logged");
     const promo = getPromoById(post.promoId);
     if (promo !== null && promo.bonusPoints > 0) {
-        addTransaction(post.repId, null, promo.bonusPoints, `Promo bonus: ${promo.name}`);
+        addTransaction(post.repId, postId, promo.bonusPoints, `Promo bonus: ${promo.name}`);
     }
     return true;
 }
@@ -121,7 +121,35 @@ async function addOwnerPost(repId, platform, url, date, points, promoId, product
     addTransaction(repId, newId, points, "Post logged by owner");
     const promo = getPromoById(promoId);
     if (promo !== null && promo.bonusPoints > 0) {
-        addTransaction(repId, null, promo.bonusPoints, `Promo bonus: ${promo.name}`);
+        addTransaction(repId, newId, promo.bonusPoints, `Promo bonus: ${promo.name}`);
+    }
+    return true;
+}
+
+// Points a post gave its rep (regular points plus any promo bonus linked to it)
+function getPostPoints(postId) {
+    let total = 0;
+    for (const t of getTransactions()) {
+        if (t.postId === postId && t.amount > 0) {
+            total += t.amount;
+        }
+    }
+    return total;
+}
+
+// Removes an approved or rejected post: marks it removed and takes back its points; returns true if the server saved it
+async function removePost(postId) {
+    const post = getPosts().find(post => post.id === postId);
+    if (post === undefined || (post.status !== "approved" && post.status !== "rejected")) {
+        return false;
+    }
+    const reply = await sendPostAction({ action: "remove", postId: postId });
+    if (reply.ok === false) {
+        return false;
+    }
+    markPostRemoved(postId);
+    for (const row of reply.takenBack) {
+        addTransaction(post.repId, postId, row.amount, row.reason);
     }
     return true;
 }
@@ -265,11 +293,12 @@ async function giveBonusPoints(repId, points, reason) {
 
 
 // Total points a rep has redeemed, leaving out refunded ones
-// (redemptions are negative; a refund adds a "Reversed:" row that cancels one out)
+// (redemptions are negative "Redeemed:" rows; a refund adds a "Reversed:" row that cancels one out;
+// "Removed:" rows from removed posts are not redemptions, so they don't count)
 function calculateRedeemed(repId) {
     let total = 0;
     for (const t of getHistory(repId)) {
-        if (t.amount < 0) {
+        if (t.amount < 0 && t.reason.startsWith("Redeemed:")) {
             total += -t.amount;
         } else if (t.reason.startsWith("Reversed:")) {
             total -= t.amount;

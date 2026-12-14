@@ -90,17 +90,22 @@ function fillPanelHistory(rep) {
     for (const t of history) {
         const shortDate = new Date(`${t.date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
         const item = document.createElement("li");
-        // Points from a post link to that post; anything else (redemptions, refunds) shows its reason
+        // The post's own points show just the post link; other rows show their reason,
+        // plus a link to the post they belong to (promo bonus, removals)
         const post = getPosts().find(p => p.id === t.postId);
-        if (t.amount > 0 && post !== undefined) {
+        let postLink = "";
+        if (post !== undefined) {
+            postLink = `<a href="${safeUrl(post.url)}">${escapeHtml(post.platform)} post</a>`;
+        }
+        if (t.amount > 0 && post !== undefined && t.reason.startsWith("Post logged")) {
             item.className = "history-earned";
-            item.innerHTML = `<span class="history-date">${shortDate}</span> <a href="${safeUrl(post.url)}">${escapeHtml(post.platform)} post</a> <span class="history-amount">+${t.amount}</span>`;
+            item.innerHTML = `<span class="history-date">${shortDate}</span> ${postLink} <span class="history-amount">+${t.amount}</span>`;
         } else if (t.amount > 0) {
             item.className = "history-earned";
-            item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${escapeHtml(t.reason)}</span> <span class="history-amount">+${t.amount}</span>`;
+            item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${escapeHtml(t.reason)}${postLink ? " &middot; " + postLink : ""}</span> <span class="history-amount">+${t.amount}</span>`;
         } else {
             item.className = "history-redeemed";
-            item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${escapeHtml(t.reason)}</span> <span class="history-amount">${t.amount}</span>`;
+            item.innerHTML = `<span class="history-date">${shortDate}</span> <span>${escapeHtml(t.reason)}${postLink ? " &middot; " + postLink : ""}</span> <span class="history-amount">${t.amount}</span>`;
         }
         historyList.appendChild(item);
     }

@@ -1,5 +1,5 @@
 <?php
-    // Handles Approve, Reject, and Add post requests from posts.js (always replies in JSON, never a web page)
+    // Handles Approve, Reject, Add post, and Remove requests from posts.js (always replies in JSON, never a web page)
     require_once __DIR__."/db.php";
     require_once __DIR__."/current-shop.php";
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -41,11 +41,11 @@
             $stmt->bind_param('iii', $post["rep_id"], $postId, $post["points"]);
             $stmt->execute();
             
-            // Promo bonus, as its own row so the history shows it
+            // Promo bonus, as its own row linked to the same post (so removing the post can find it)
             if ($post["bonus_points"] !== null && $post["bonus_points"] > 0) {
                 $reason = "Promo bonus: ".$post["promo_name"];
-                $stmt = $db->prepare("INSERT INTO point_transactions (rep_id, post_id, amount, reason) VALUES (?, NULL, ?, ?)");
-                $stmt->bind_param('iis', $post["rep_id"], $post["bonus_points"], $reason);
+                $stmt = $db->prepare("INSERT INTO point_transactions (rep_id, post_id, amount, reason) VALUES (?, ?, ?, ?)");
+                $stmt->bind_param('iiis', $post["rep_id"], $postId, $post["bonus_points"], $reason);
                 $stmt->execute();
             }
         } elseif ($action === "reject") {
@@ -126,15 +126,54 @@
             $stmt->bind_param('iii', $repId, $newPostId, $points);
             $stmt->execute();
             
-            // Promo bonus, as its own row so the history shows it
+            // Promo bonus, as its own row linked to the same post (so removing the post can find it)
             if ($promo !== null && $promo["bonus_points"] > 0) {
                 $reason = "Promo bonus: ".$promo["name"];
-                $stmt = $db->prepare("INSERT INTO point_transactions (rep_id, post_id, amount, reason) VALUES (?, NULL, ?, ?)");
-                $stmt->bind_param('iis', $repId, $promo["bonus_points"], $reason);
+                $stmt = $db->prepare("INSERT INTO point_transactions (rep_id, post_id, amount, reason) VALUES (?, ?, ?, ?)");
+                $stmt->bind_param('iiis', $repId, $newPostId, $promo["bonus_points"], $reason);
                 $stmt->execute();
             }
             
             $reply["postId"] = $newPostId; 
+        } elseif ($action === "remove") {
+            // Removes a reviewed post. Nothing is erased: the post is marked 'removed'
+            // and every point it gave is taken back with a new minus row (full log)
+            $postId = (int) ($input["postId"] ?? 0);
+            $stmt = $db->prepare("SELECT posts.id FROM posts
+                JOIN reps ON posts.rep_id = reps.id
+                WHERE posts.id = ? AND reps.shop_id = ? AND posts.status IN ('approved', 'rejected')");
+            $stmt->bind_param('ii', $postId, $shopId);
+            $stmt->execute();
+            if ($stmt->get_result()->fetch_assoc() === null) {
+                throw new Exception("Post not found or already removed");
+            }
+
+            // Every plus row linked to this post (regular points and promo bonus)
+            $stmt = $db->prepare("SELECT rep_id, amount, reason FROM point_transactions
+                WHERE post_id = ? AND amount > 0");
+            $stmt->bind_param('i', $postId);
+            $stmt->execute();
+            $earnedRows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+            // Add a matching minus row for each one
+            $takenBack = array();
+            foreach ($earnedRows as $row) {
+                $amount = -$row["amount"];
+                $reason = "Removed: ".$row["reason"];
+                $stmt = $db->prepare("INSERT INTO point_transactions (rep_id, post_id, amount, reason)
+                    VALUES (?, ?, ?, ?)");
+                $stmt->bind_param('iiis', $row["rep_id"], $postId, $amount, $reason);
+                $stmt->execute();
+                $takenBack[] = array("amount" => $amount, "reason" => $reason);
+            }
+
+            // Mark the post removed (it stays in the database)
+            $stmt = $db->prepare("UPDATE posts SET status = 'removed' WHERE id = ?");
+            $stmt->bind_param('i', $postId);
+            $stmt->execute();
+
+            // Tell the page which rows were added, so it can show them without a reload
+            $reply["takenBack"] = $takenBack;
         } else {
             throw new Exception("Unknown action");
         }

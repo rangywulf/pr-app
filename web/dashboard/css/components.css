@@ -177,6 +177,14 @@ h3 {
     color: var(--color-text-muted);
 }
 
+/* Removed posts: cream with a muted edge and muted, crossed-out text */
+.badge-removed {
+    background-color: var(--color-bg);
+    border-color: var(--color-text-muted);
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+}
+
 /* ---------- Toast ---------- */
 
 /* Short message that pops up in the bottom right corner */
@@ -625,12 +633,28 @@ h3 {
     opacity: 0;
 }
 
-/* Promo filter: sits on the tabs row, pushed to the right, label beside the box */
-.promo-filter {
-    flex-direction: row;
-    align-items: center;
-    margin-left: auto;
-    margin-bottom: 0;
+/* Trash button in the posts table: just the icon, turns red on hover */
+.icon-button {
+    background-color: transparent;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-body);
+    padding: 4px;
+    cursor: pointer;
+}
+
+.icon-button:hover {
+    color: var(--color-error);
+}
+
+/* Hidden text for screen readers (like the Remove column header) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
 }
 
 /* ---------- Popups ---------- */

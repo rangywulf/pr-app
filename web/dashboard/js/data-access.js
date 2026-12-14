@@ -118,6 +118,14 @@ function updatePostStatus(postId, newStatus) {
     post.reviewedDate = new Date().toLocaleDateString("en-CA");
 }
 
+// Marks one post as removed (keeps its reviewed date)
+function markPostRemoved(postId) {
+    const post = posts.find(post => post.id === postId);
+    if (post !== undefined) {
+        post.status = "removed";
+    }
+}
+
 // Changes one redemption's status and saves today as its reviewed date (except reversals, which keep the original date)
 function updateRedemptionStatus(redemptionId, newStatus) {
     const redemption = redemptionRequests.find(redemption => redemption.id === redemptionId);

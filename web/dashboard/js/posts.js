@@ -62,9 +62,18 @@ function fillPostsTable(postList) {
                         <td>${promoName}</td>
                         <td>${productName}</td>
                         <td>+${post.points}</td>
-                        <td class="status-col"><span class="badge badge-${escapeHtml(post.status)}">${escapeHtml(post.status)}</span></td>`;
+                        <td class="status-col"><span class="badge badge-${escapeHtml(post.status)}">${escapeHtml(post.status)}</span></td>
+                        <td>${buildRemoveButton(post)}</td>`;
         tableBody.appendChild(row);
     }
+}
+
+// Trash button for approved and rejected posts (pending posts use Reject; removed posts are done)
+function buildRemoveButton(post) {
+    if (post.status !== "approved" && post.status !== "rejected") {
+        return "";
+    }
+    return `<button type="button" class="icon-button remove-button" data-id="${post.id}" aria-label="Remove post"><i class="bi bi-trash"></i></button>`;
 }
 
 // Fills the orange Pending count and the review bar sentence
@@ -86,8 +95,8 @@ function filterPostsByStatus(status) {
         return getPosts();
     }
     if (status === "promo") {
-        // promoId / productId are null (or 0) when a post has none
-        return getPosts().filter(post => post.promoId || post.productId);
+        // promoId / productId are null (or 0) when a post has none; removed posts only show on All
+        return getPosts().filter(post => (post.promoId || post.productId) && post.status !== "removed");
     }
     return getPostsByStatus(status);
 }
@@ -233,6 +242,48 @@ function setUpAddPostForm() {
     });
 }
 
+// Trash buttons in the table: confirm box, then remove the post and take back its points
+function setUpRemoveButtons() {
+    const tableBody = document.getElementById("posts-table-body");
+    const modal = document.getElementById("remove-modal");
+    const note = document.getElementById("remove-note");
+    const cancelButton = document.getElementById("remove-cancel");
+    const confirmButton = document.getElementById("remove-confirm");
+    let postToRemove = null;
+
+    tableBody.addEventListener("click", function (event) {
+        const button = event.target.closest(".remove-button");
+        if (button === null) {
+            return;
+        }
+        postToRemove = Number(button.dataset.id);
+        const post = getPosts().find(post => post.id === postToRemove);
+        const rep = getRepById(post.repId);
+        const points = getPostPoints(postToRemove);
+        if (points > 0) {
+            note.textContent = `${rep.name} loses ${points} points. The post stays in the log under All.`;
+        } else {
+            note.textContent = "No points to take back. The post stays in the log under All.";
+        }
+        modal.showModal();
+    });
+
+    cancelButton.addEventListener("click", function () {
+        modal.close();
+    });
+
+    confirmButton.addEventListener("click", async function () {
+        const saved = await removePost(postToRemove);
+        modal.close();
+        if (saved === false) {
+            showToast("Couldn't remove that post");
+            return;
+        }
+        updateCards();
+        showToast("Post removed");
+    });
+}
+
 // Picks "post" or "posts" to match the number of posts
 function getPostWord(count) {
     if (count === 1) {
@@ -285,5 +336,6 @@ fillPromoOptions();
 fillProductOptions();
 setUpAddPostForm();
 setUpApproveAll();
+setUpRemoveButtons();
 updateCards();
 fillPendingCount();
