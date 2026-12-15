@@ -5,7 +5,7 @@ ini_set('log_errors', 1); // save them to PHP's error log instead
 error_reporting(E_ALL); // report every kind of error, even small warnings
 
     if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-        header("Location: apply.html");
+        header("Location: apply-form.php");
         exit;
     }
 
@@ -154,13 +154,7 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
         <link href="css/apply.css" rel="stylesheet" />
     </head>
     <body>
-        <header class="shop-header">
-            <div class="container header-row">
-                <img class="shop-logo" src="images/thg_logo.png" alt="The Hippie Goth logo">
-                <p class="shop-name">Hippie Goth Stickers</p>
-                <a class="button-link button-secondary" href="login.html">Log in</a>
-            </div>
-        </header>
+        <?php require __DIR__."/../shared/shop-header.php"; ?>
         <main>
             <section class="apply-section">
                 <div class="container apply-card">
@@ -168,7 +162,7 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
                         <h1>Something went wrong</h1>
                         <p><?php echo htmlspecialchars($errorMessage); ?></p>
                         <!-- Go back to the form --> 
-                        <a class="back-link" href="apply.html" onclick="history.back(); return false;">
+                        <a class="back-link" href="apply-form.php" onclick="history.back(); return false;">
                             <i class="bi bi-arrow-left"></i>Back to the form 
                         </a>                    
                     <?php } else { ?>
@@ -176,15 +170,11 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
                         <h1>Thanks, <?php echo htmlspecialchars($name); ?>! 🖤</h1>
                         <p>We'll read your application and get back to you soon.</p>
                         <p>Keep an eye on <?php echo htmlspecialchars($email); ?>.</p>
-                        <a class="back-link" href="join.html"><i class="bi bi-arrow-left"></i>Back to Hippie Goth Stickers</a>
+                        <a class="back-link" href="join.php"><i class="bi bi-arrow-left"></i>Back to Hippie Goth Stickers</a>
                     <?php } ?>
                 </div>
             </section>
         </main>
-        <footer class="site-footer">
-            <div class="container footer-row">
-                <a class="powered-by" href="index.html">Powered by<img class="footer-logo" src="images/Shiver_Main_Logo_White.png" alt="Shiver"></a>
-            </div>
-        </footer>
+        <?php require __DIR__."/../shared/shop-footer.php"; ?>
     </body>
 </html>

@@ -21,22 +21,7 @@
         
     </head>
     <body>
-        <header class="site-header">
-            <div class="container header-row">
-                <a href="index.html" class="logo-link">
-                    <img src="images/Shiver_Main_Logo.png" alt="Shiver" class="logo">
-                </a>
-                <nav class="site-nav" aria-label="Main">
-                    <a href="#how">How it works</a>
-                    <a href="#shops">For shops</a>
-                    <a href="#reps">For reps</a>
-                </nav>
-                <div class="header-actions">
-                    <a href="login.html" class="button-link button-secondary">Log in</a>
-                    <a href="signup.html" class="button-link">Start a PR team</a>
-                </div>
-            </div>
-        </header>
+        <?php require __DIR__."/../shared/shiver-header.php"; ?>
         <main>
             <section class="hero">
                 <div class="container hero-row">
@@ -154,16 +139,6 @@
                 </div>
             </section>
         </main>
-        <footer class="site-footer">
-            <div class="container footer-row">
-                <img src="images/Shiver_Main_Logo.png" alt="Shiver" class="footer-logo">
-                <p class="footer-credit">Shiver by Kelpkin</p>
-                <nav class="footer-nav" aria-label="Footer">
-                    <a href="about.html">About</a>
-                    <a href="contact.html">Contact</a>
-                    <a href="login.html">Log in</a>
-                </nav>
-            </div>
-        </footer>
+        <?php require __DIR__."/../shared/shiver-footer.php"; ?>
     </body>
 </html>

@@ -25,20 +25,14 @@
 
     </head>
     <body>
-        <header class="shop-header">
-            <div class="container header-row">
-                <img class="shop-logo" src="images/thg_logo.png" alt="The Hippie Goth logo">
-                <p class="shop-name">Hippie Goth Stickers</p>
-                <a class="button-link button-secondary" href="login.html">Log in</a>
-            </div>
-        </header>
+        <?php require __DIR__."/../shared/shop-header.php"; ?>
         <main>
             <section class="join-hero">
                 <div class="container hero-content">
                     <p class="eyebrow">You're invited</p>
                     <h1>Join the Hippie Goth Stickers PR team</h1>
                     <p class="hero-subtitle">Share our stickers on social media and earn points toward free goodies.</p>
-                    <a class="button-link" href="apply.html">Apply to join</a>
+                    <a class="button-link" href="apply-form.php">Apply to join</a>
                     <div class="hero-media">
                         <img class="hero-image" src="images/thg_logo.png" alt="A spread of Hippie Goth stickers">
                         <blockquote class="owner-welcome">
@@ -134,18 +128,14 @@
                     <div class="closing-band">
                         <h2>Ready to join the team?</h2>
                         <p>Applying takes about 2 minutes.</p>
-                        <a class="button-link" href="apply.html">Apply to join</a>
+                        <a class="button-link" href="apply-form.php">Apply to join</a>
                         <p class="login-note">Already a rep?
-                            <a href="login.html">Log in</a>
+                            <a href="../portal/login.php">Log in</a>
                         </p>
                     </div>
                 </div>
             </section>
         </main>
-        <footer class="site-footer">
-            <div class="container footer-row">
-                <a class="powered-by" href="index.html">Powered by<img class="footer-logo" src="images/Shiver_Main_Logo.png" alt="Shiver"></a>
-            </div>
-        </footer>
+        <?php require __DIR__."/../shared/shop-footer.php"; ?>
     </body>
 </html>

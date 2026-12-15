@@ -20,6 +20,7 @@
      5b. Yes/no questions
      6. Submit button
      7. Thank-you page (back link)
+     7b. Login and Set Password pages
      8. Phones (768px)
    ========================================================== */
 
@@ -177,6 +178,14 @@
     border-color: var(--color-accent-soft);
 }
 
+/* Red message under a form box */
+.apply-card .field-error {
+    margin: 0;
+    color: #ff6b6b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
 /* ==========================================================
    5b. Yes/no questions
    ========================================================== */
@@ -279,6 +288,48 @@
 .back-link:focus-visible {
     outline: 2px solid var(--color-accent-soft);
     outline-offset: 4px;
+}
+
+/* ==========================================================
+   7b. Login and Set Password pages
+   ========================================================== */
+
+/* Space between the Log in button and the links */
+.login-links {
+    margin-top: var(--space-lg);
+}
+
+/* Same size and spacing as the other text in the card */
+.login-links p {
+    margin: 0 0 var(--space-sm);
+    font-size: 17px;
+}
+
+/* Link stands out in the accent color */
+.login-links a {
+    color: var(--color-accent-soft);
+    text-decoration: underline;
+}
+
+/* Ring for keyboard users */
+.login-links a:focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 4px;
+}
+
+/* Shiver pages: links, small title, and focus rings are deep teal */
+.shiver-page {
+    --color-accent-soft: var(--color-primary);
+}
+
+/* Logo on the left, button on the right */
+.shiver-page .header-row {
+    justify-content: space-between;
+}
+
+/* Darker red, so errors are readable on the white card */
+.shiver-page .field-error {
+    color: #b42318;
 }
 
 /* ==========================================================

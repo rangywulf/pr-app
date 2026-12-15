@@ -25,13 +25,7 @@
 
     </head>
     <body>
-        <header class="shop-header">
-            <div class="container header-row">
-                <img class="shop-logo" src="images/thg_logo.png" alt="The Hippie Goth logo">
-                <p class="shop-name">Hippie Goth Stickers</p>
-                <a class="button-link button-secondary" href="login.html">Log in</a>
-            </div>
-        </header>
+        <?php require __DIR__."/../shared/shop-header.php"; ?>
         <main>
             <!-- Welcome Hero -->
              <section class="welcome-hero">
@@ -167,15 +161,11 @@
                         <div class="closing-band">
                             <h2>Ready for your first post?</h2>
                             <p>Your portal is where you submit posts and track your points</p>
-                            <a class="button-link" href="portal.html">Go to your portal<i class="bi bi-arrow-right"></i></a>
+                            <a class="button-link" href="../portal/home.php">Go to your portal<i class="bi bi-arrow-right"></i></a>
                         </div>
                     </div>
                 </section>
         </main>
-        <footer class="site-footer">
-            <div class="container footer-row">
-                <a class="powered-by" href="index.html">Powered by<img class="footer-logo" src="images/Shiver_Main_Logo.png" alt="Shiver"></a>
-            </div>
-        </footer>
+        <?php require __DIR__."/../shared/shop-footer.php"; ?>
     </body>
 </html>

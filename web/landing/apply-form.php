@@ -24,13 +24,7 @@
         <script src="js/apply.js" defer></script>
     </head>
     <body>
-        <header class="shop-header">
-            <div class="container header-row">
-                <img class="shop-logo" src="images/thg_logo.png" alt="The Hippie Goth logo">
-                <p class="shop-name">Hippie Goth Stickers</p>
-                <a class="button-link button-secondary" href="login.html">Log in</a>
-            </div>
-        </header>
+        <?php require __DIR__."/../shared/shop-header.php"; ?>
         <main>
             <section class="apply-section">
                 <div class="container apply-card">
@@ -127,10 +121,6 @@
                 </div>
             </section>
         </main>
-        <footer class="site-footer">
-            <div class="container footer-row">
-                <a class="powered-by" href="index.html">Powered by<img class="footer-logo" src="images/Shiver_Main_Logo_White.png" alt="Shiver"></a>
-            </div>
-        </footer>
+        <?php require __DIR__."/../shared/shop-footer.php"; ?>
     </body>
 </html>
