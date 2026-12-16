@@ -1,0 +1,7 @@
+# Block everything in this folder
+Require all denied
+
+# Then allow pictures only
+<FilesMatch "\.(?i:png|jpe?g|gif|webp)$">
+    Require all granted
+</FilesMatch>

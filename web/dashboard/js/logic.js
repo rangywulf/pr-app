@@ -97,17 +97,18 @@ async function approvePost(postId) {
     return true;
 }
 
-// Rejects a pending post (no points); returns true if the server saved it
-async function rejectPost(postId) {
+// Rejects a pending post with a reason (no points); returns true if the server saved it
+async function rejectPost(postId, reason) {
     const post = getPosts().find(post => post.id === postId);
     if (post === undefined || post.status !== "pending") {
         return false;
     }
-    const reply = await sendPostAction({ action: "reject", postId: postId });
+    const reply = await sendPostAction({ action: "reject", postId: postId, reason: reason });
     if (reply.ok === false) {
         return false;
     }
     updatePostStatus(postId, "rejected");
+    post.rejectionReason = reason;
     return true;
 }
 

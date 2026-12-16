@@ -41,3 +41,6 @@ web/dashboard/data/*.txt
 archive/application-php/data/
 
 archive/phase3backup/data/*.txt
+
+# Screenshots reps send in (private)
+web/dashboard/uploads/*/posts/

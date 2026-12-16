@@ -13,6 +13,7 @@ function buildPostCard(post) {
                 <p class="post-rep">${escapeHtml(rep.name)}</p>
                 <p class="post-meta">${escapeHtml(post.platform)} &middot; ${date}</p>
                 <p class="post-source">${source}</p>
+                <p class="post-source">${buildPostLinks(post)}</p>
             </div>
             <div class="post-footer">
                 <span class="post-points">+${post.points} pts</span>
@@ -23,6 +24,18 @@ function buildPostCard(post) {
             </div>
         </article>
     `;
+}
+
+// Links to the post and its screenshot (the screenshot link only shows if there is one)
+function buildPostLinks(post) {
+    const links = [];
+    if (post.url.startsWith("https://")) {
+        links.push(`<a href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer">View post</a>`);
+    }
+    if (post.screenshotPath) {
+        links.push(`<a href="${escapeHtml(post.screenshotPath)}" target="_blank" rel="noopener noreferrer">View screenshot</a>`);
+    }
+    return links.join(" &middot; ");
 }
 
 // Fills the card grid with one card per post
@@ -140,38 +153,98 @@ function setUpTabs() {
     }
 }
 
-// One click listener for all the Approve and Reject buttons on the cards
-function setUpCardButtons() {
+// Fades out a reviewed card, then refreshes the cards and the count
+function fadeOutCard(card) {
+    card.classList.add("fading-out");
+    setTimeout(function () {
+        updateCards();
+        fillPendingCount();
+    }, 300);
+}
+
+// One click listener for all the Approve buttons on the cards
+function setUpApproveButtons() {
     const grid = document.getElementById("posts-list");
     grid.addEventListener("click", async function (event) {
-        const card = event.target.closest(".post-card");
-        if (card === null) {
+        const button = event.target.closest(".approve-button");
+        if (button === null) {
             return;
         }
-        const postId = Number(card.dataset.id);
-        if (event.target.classList.contains("approve-button")) {
-            const saved = await approvePost(postId);
-            if (saved === false) {
-                showToast("Couldn't approve that post");
-                return;
-            }
-            showToast("Post approved");
-        }
-        else if (event.target.classList.contains("reject-button")) {
-            const saved = await rejectPost(postId);
-            if (saved === false) {
-                showToast("Couldn't reject that post");
-                return;
-            }
-            showToast("Post rejected");
-        } else {
+        const card = button.closest(".post-card");
+        const saved = await approvePost(Number(card.dataset.id));
+        if (saved === false) {
+            showToast("Couldn't approve that post");
             return;
         }
-        card.classList.add("fading-out");
-        setTimeout(function () {
-            updateCards();
-            fillPendingCount();
-        }, 300);
+        showToast("Post approved");
+        fadeOutCard(card);
+    });
+}
+
+// Reject buttons on the cards: ask for a reason, then reject the post
+function setUpRejectButtons() {
+    const grid = document.getElementById("posts-list");
+    const modal = document.getElementById("reject-modal");
+    const form = document.getElementById("reject-form");
+    const note = document.getElementById("reject-note");
+    const reasonSelect = document.getElementById("reject-reason");
+    const otherField = document.getElementById("reject-other-field");
+    const otherInput = document.getElementById("reject-other");
+    const cancelButton = document.getElementById("reject-cancel");
+    let cardToReject = null;
+
+    // Shows the "Tell them why" box only when Other is picked
+    function updateOtherField() {
+        const isOther = reasonSelect.value === "other";
+        otherField.classList.toggle("hidden", !isOther);
+        otherInput.required = isOther;
+    }
+
+    grid.addEventListener("click", function (event) {
+        const button = event.target.closest(".reject-button");
+        if (button === null) {
+            return;
+        }
+        cardToReject = button.closest(".post-card");
+        const postId = Number(cardToReject.dataset.id);
+        const post = getPosts().find(post => post.id === postId);
+        note.textContent = `${getRepById(post.repId).name} will see the reason.`;
+        modal.showModal();
+    });
+
+    reasonSelect.addEventListener("change", updateOtherField);
+
+    cancelButton.addEventListener("click", function () {
+        modal.close();
+    });
+
+    // Clear the form every time the popup closes
+    modal.addEventListener("close", function () {
+        form.reset();
+        updateOtherField();
+    });
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        let reason = reasonSelect.value;
+        if (reason === "other") {
+            reason = otherInput.value.trim();
+            // Only spaces doesn't count as a reason
+            if (reason === "") {
+                otherInput.value = "";
+                otherInput.reportValidity();
+                return;
+            }
+        }
+        const card = cardToReject;
+        const saved = await rejectPost(Number(card.dataset.id), reason);
+        modal.close();
+        if (saved === false) {
+            showToast("Couldn't reject that post");
+            return;
+        }
+        showToast("Post rejected");
+        fadeOutCard(card);
     });
 }
 
@@ -329,7 +402,8 @@ function setUpApproveAll() {
 }
 
 setUpTabs();
-setUpCardButtons();
+setUpApproveButtons();
+setUpRejectButtons();
 setUpAddPostModal();
 fillRepOptions();
 fillPromoOptions();

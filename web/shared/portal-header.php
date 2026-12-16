@@ -26,6 +26,7 @@
     // Links in the header: file name => words on the link
     $portalLinks = [
         "home.php" => "Home",
+        "submit.php" => "Submit a Post",
         "history.php" => "Points History"
     ];
     $currentFile = basename($_SERVER["SCRIPT_NAME"]);
@@ -55,6 +56,7 @@
             --color-button: <?php echo $buttonColor; ?>;
             --color-button-text: <?php echo $buttonText; ?>;
             --color-accent-soft: <?php echo $accentColor; ?>;
+            color-scheme: <?php echo $colors["text"] === "#ffffff" ? "dark" : "light"; ?>;
         }
     </style>
     <link rel="stylesheet" href="../landing/css/shop-base.css">

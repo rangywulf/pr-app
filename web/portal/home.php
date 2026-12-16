@@ -24,7 +24,10 @@
 ?>
 
     <main class="container home-page">
-        <h1>Hi, <?php echo htmlspecialchars($rep["name"]); ?></h1>
+        <div class="page-top">
+            <h1>Hi, <?php echo htmlspecialchars($rep["name"]); ?></h1>
+            <a href="submit.php" class="button-link submit-button">Submit a Post</a>
+        </div>
 
         <!-- Points and waiting posts on the left, codes on the right -->
         <div class="home-top">
@@ -37,6 +40,7 @@
                 <section class="stat-box">
                     <h2>Posts waiting for approval</h2>
                     <p class="stat-number"><?php echo number_format($waiting); ?></p>
+                    <a href="submit.php#your-posts" class="clear-link">See posts</a>
                 </section>
             </div>
 

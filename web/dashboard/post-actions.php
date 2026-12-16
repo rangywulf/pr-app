@@ -49,12 +49,19 @@
                 $stmt->execute();
             }
         } elseif ($action === "reject") {
-            // Mark it rejected, but only if it's pending AND belongs to this shop
+            // The owner has to give a reason, because the rep sees it
             $postId = (int) ($input["postId"] ?? 0);
+            $rejectionReason = $input["reason"] ?? "";
+            $rejectionReason = is_string($rejectionReason) ? trim($rejectionReason) : "";
+            if ($rejectionReason === "" || mb_strlen($rejectionReason) > 255) {
+                throw new Exception("Reason must be 1 to 255 characters");
+            }
+
+            // Mark it rejected, but only if it's pending AND belongs to this shop
             $stmt = $db->prepare("UPDATE posts JOIN reps ON posts.rep_id = reps.id
-                SET posts.status = 'rejected', posts.reviewed_at = NOW()
+                SET posts.status = 'rejected', posts.reviewed_at = NOW(), posts.rejection_reason = ?
                 WHERE posts.id = ? AND reps.shop_id = ? AND posts.status = 'pending'");
-            $stmt->bind_param('ii', $postId, $shopId);
+            $stmt->bind_param('sii', $rejectionReason, $postId, $shopId);
             $stmt->execute();
             if ($stmt->affected_rows === 0) {
                 throw new Exception("Post not found or already reviewed");

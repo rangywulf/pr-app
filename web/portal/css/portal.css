@@ -59,6 +59,16 @@ main.container {
     font-size: 32px;
 }
 
+/* Name on the left, Submit a Post button on the right, lined up in the middle */
+.home-page .page-top {
+    align-items: center;
+}
+
+/* .page-top already adds the space below */
+.home-page .page-top h1 {
+    margin-bottom: 0;
+}
+
 .home-page h2 {
     font-size: 16px;
     font-weight: 700;
@@ -111,6 +121,11 @@ main.container {
     color: var(--color-button-text);
 }
 
+/* The rep's points are the biggest thing on the page */
+.points-box .stat-number {
+    font-size: 72px;
+}
+
 /* Codes box */
 .codes-box {
     padding: 20px 24px 8px;
@@ -132,6 +147,21 @@ main.container {
 /* No line above the first code */
 .codes-box h2 + .code-row {
     border-top: none;
+}
+
+/* The three codes share the box's height evenly, so there's no gap at the bottom */
+.codes-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.codes-box .code-row {
+    flex-grow: 1;
+}
+
+/* Bigger "Your codes" header */
+.home-page .codes-box h2 {
+    font-size: 20px;
 }
 
 .code-row h3 {
@@ -390,6 +420,267 @@ main.container {
 /* Removed points are red */
 .history-table .points-removed {
     color: light-dark(#b3261e, #ff7b7b);
+}
+
+/* ==========================================================
+   Submit a post page
+   ========================================================== */
+
+/* Same width as Home and Points history */
+.submit-page {
+    max-width: 820px;
+}
+
+.submit-page h1 {
+    margin-bottom: 24px;
+    font-size: 32px;
+}
+
+/* One rounded box holds the whole form, with even space between the fields */
+.submit-box {
+    display: grid;
+    gap: 24px;
+    padding: 24px;
+    border: 1px solid var(--portal-line);
+    border-radius: 12px;
+    background: var(--portal-box);
+}
+
+/* Stops long choices from pushing a field past the box */
+.submit-field {
+    min-width: 0;
+}
+
+.submit-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* The word (optional) is softer */
+.submit-field label span {
+    color: var(--portal-soft-text);
+    font-weight: 400;
+}
+
+/* The link box, the dropdowns, and the file picker match */
+.submit-field input,
+.submit-field select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid color-mix(in srgb, var(--color-text) 28%, transparent);
+    border-radius: 8px;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.submit-field input:hover,
+.submit-field select:hover {
+    border-color: color-mix(in srgb, var(--color-text) 60%, transparent);
+}
+
+/* Draw the dropdown's small arrow */
+.submit-field select {
+    padding-right: 32px;
+    appearance: none;
+    background-image:
+        linear-gradient(45deg, transparent 50%, currentColor 50%),
+        linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position: right 17px center, right 12px center;
+    background-repeat: no-repeat;
+    background-size: 5px 5px;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+/* The file picker and the button inside it */
+.submit-field input[type="file"] {
+    padding: 6px;
+    color: var(--portal-soft-text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.submit-field input[type="file"]::file-selector-button {
+    height: 30px;
+    margin-right: 12px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--color-text) 28%, transparent);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Small help text */
+.submit-page .field-hint {
+    margin: 8px 0 0;
+    color: var(--portal-soft-text);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+/* Red message under a field that has a problem */
+.submit-page .field-error {
+    margin: 8px 0 0;
+    color: light-dark(#b3261e, #ff7b7b);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Promo and product sit side by side, and stack when there's no room */
+.submit-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+}
+
+/* Button on the left, note beside it */
+.submit-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+}
+
+.submit-page .submit-bottom .field-hint {
+    margin: 0;
+}
+
+.submit-button {
+    padding: 12px 24px;
+    border: none;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* Message after a post is saved */
+.submit-page .submit-done {
+    margin: 0 0 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--portal-accent);
+    border-radius: 12px;
+    background: var(--portal-box);
+    color: var(--color-text);
+    font-size: 15px;
+}
+
+/* The Your posts list, under the form */
+.post-list {
+    margin-top: 24px;
+}
+
+.post-list h2 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Smaller lines under the platform name */
+.post-list .post-details {
+    margin: 4px 0 0;
+    color: var(--portal-soft-text);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.post-list .post-details a {
+    margin-right: 14px;
+    color: inherit;
+}
+
+.post-list .post-details a:hover {
+    color: var(--color-text);
+}
+
+.post-list .post-status {
+    white-space: nowrap;
+}
+
+/* Not approved, and the reason, are red */
+.post-list .post-rejected {
+    color: light-dark(#b3261e, #ff7b7b);
+}
+
+/* Delete looks like the links beside it */
+.post-list .delete-link {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.post-list .delete-link:hover {
+    color: var(--color-text);
+}
+
+/* Popup that asks before deleting */
+.delete-modal {
+    box-sizing: border-box;
+    width: 440px;
+    max-width: calc(100% - 32px);
+    padding: 24px;
+    border: 1px solid var(--portal-line);
+    border-radius: 12px;
+    background: var(--portal-box);
+    color: var(--color-text);
+}
+
+.post-list .delete-modal h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.delete-modal p {
+    margin: 0 0 20px;
+    color: var(--portal-soft-text);
+    font-size: 15px;
+}
+
+/* Buttons on the right */
+.delete-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.delete-actions .button-link {
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* Links to the post, under each row in Points history */
+.history-table .history-links {
+    margin: 4px 0 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.history-table .history-links a {
+    margin-right: 14px;
+    color: var(--portal-soft-text);
+}
+
+.history-table .history-links a:hover {
+    color: var(--color-text);
 }
 
 /* ==========================================================

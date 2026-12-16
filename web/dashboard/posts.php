@@ -27,6 +27,10 @@
     require_once __DIR__."/db.php";
     require_once __DIR__."/current-shop.php";
 
+    // Remove posts that were rejected more than 30 days ago
+    require_once __DIR__."/../shared/clean-up-posts.php";
+    cleanUpPosts($db, $shopId);
+
     // This shop's reps (each post card shows its rep's name)
     $repRows = fetchForShop($db, "SELECT reps.id, users.name, users.email, reps.status,
         reps.discount_code AS discountCode, reps.pr_code AS prCode
@@ -39,6 +43,8 @@
         posts.detected_by AS source, posts.points,
         posts.promo_id AS promoId,
         posts.product_id AS productId,
+        posts.screenshot_path AS screenshotPath,
+        posts.rejection_reason AS rejectionReason,
         DATE(posts.reviewed_at) AS reviewedDate
         FROM posts JOIN reps ON posts.rep_id = reps.id
         WHERE reps.shop_id = ?", $shopId);
@@ -203,6 +209,33 @@
                 <button type="button" id="remove-cancel" class="button-link button-secondary">Cancel</button>
                 <button type="button" id="remove-confirm" class="button-link">Remove</button>
             </div>
+        </dialog>
+
+        <!-- Reject post box. The owner has to pick a reason -->
+        <dialog id="reject-modal" class="modal">
+            <form id="reject-form">
+                <h2>Reject this post?</h2>
+                <p id="reject-note"></p>
+                <div class="form-field">
+                    <label for="reject-reason">Reason</label>
+                    <select id="reject-reason" required>
+                        <option value="">Choose a reason</option>
+                        <option value="The shop wasn\'t tagged">The shop wasn\'t tagged</option>
+                        <option value="The link doesn\'t work">The link doesn\'t work</option>
+                        <option value="The post can\'t be seen without a screenshot">The post can\'t be seen without a screenshot</option>
+                        <option value="It doesn\'t follow the team rules">It doesn\'t follow the team rules</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-field hidden" id="reject-other-field">
+                    <label for="reject-other">Tell them why</label>
+                    <input type="text" id="reject-other" maxlength="255">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="reject-cancel" class="button-link button-secondary">Cancel</button>
+                    <button type="submit" class="button-link">Reject post</button>
+                </div>
+            </form>
         </dialog>
 
         <!-- Toast message in the corner -->

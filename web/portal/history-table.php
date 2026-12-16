@@ -9,7 +9,7 @@
     function getHistory($db, $repId, $filters = []) {
         $query = "SELECT point_transactions.amount, point_transactions.reason,
                 UNIX_TIMESTAMP(point_transactions.created_at) AS created_seconds,
-                posts.platform
+                posts.platform, posts.url, posts.screenshot_path
             FROM point_transactions
             LEFT JOIN posts ON posts.id = point_transactions.post_id
             WHERE point_transactions.rep_id = ?";
@@ -106,7 +106,17 @@
                 <?php foreach ($history as $row) { ?>
                     <tr>
                         <td><?php echo showDate($row["created_seconds"], $timezone); ?></td>
-                        <td class="history-activity"><?php echo htmlspecialchars($row["reason"] ?? ""); ?></td>
+                        <td class="history-activity">
+                            <?php echo htmlspecialchars($row["reason"] ?? ""); ?>
+                            <?php if (strpos($row["url"] ?? "", "https://") === 0) { ?>
+                                <p class="history-links">
+                                    <a href="<?php echo htmlspecialchars($row["url"]); ?>" target="_blank" rel="noopener noreferrer">View post</a>
+                                    <?php if (!empty($row["screenshot_path"])) { ?>
+                                        <a href="../dashboard/<?php echo htmlspecialchars($row["screenshot_path"]); ?>" target="_blank" rel="noopener noreferrer">View screenshot</a>
+                                    <?php } ?>
+                                </p>
+                            <?php } ?>
+                        </td>
                         <td class="history-platform"><?php echo htmlspecialchars(platformName($row["platform"] ?? "")); ?></td>
                         <td class="history-points <?php echo $row["amount"] > 0 ? "points-earned" : "points-removed"; ?>"><?php echo ($row["amount"] > 0 ? "+" : "").number_format((int) $row["amount"]); ?></td>
                     </tr>
