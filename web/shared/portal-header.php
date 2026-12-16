@@ -27,6 +27,7 @@
     $portalLinks = [
         "home.php" => "Home",
         "submit.php" => "Submit a Post",
+        "redeem.php" => "Redeem",
         "history.php" => "Points History"
     ];
     $currentFile = basename($_SERVER["SCRIPT_NAME"]);

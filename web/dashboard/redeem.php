@@ -133,7 +133,7 @@
             </form>
         </dialog>
 
-        <!-- Confirm popup for Approve, Reject, and Reverse (text filled in by redeem.js) -->
+        <!-- Confirm popup for Approve and Refund (text filled in by redeem.js) -->
         <dialog id="confirm-modal" class="modal">
             <h2 id="confirm-title"></h2>
             <p id="confirm-text"></p>
@@ -141,6 +141,22 @@
                 <button type="button" id="confirm-cancel" class="button-link button-secondary">Cancel</button>
                 <button type="button" id="confirm-ok" class="button-link"></button>
             </div>
+        </dialog>
+        
+        <!-- Reject request popup. The owner has to write a reason (title and note filled in by redeem.js) -->
+        <dialog id="reject-modal" class="modal">
+            <form id="reject-form">
+                <h2 id="reject-title"></h2>
+                <p id="reject-note"></p>
+                <div class="form-field">
+                    <label for="reject-reason">Reason</label>
+                    <input type="text" id="reject-reason" maxlength="255" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="reject-cancel" class="button-link button-secondary">Cancel</button>
+                    <button type="submit" class="button-link">Reject request</button>
+                </div>
+            </form>
         </dialog>
 
         <!-- Toast message in the corner -->

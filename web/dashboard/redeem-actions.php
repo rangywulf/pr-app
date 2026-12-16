@@ -38,7 +38,7 @@
                 FROM redemption_requests
                 JOIN reps ON redemption_requests.rep_id = reps.id
                 LEFT JOIN rewards ON redemption_requests.reward_id = rewards.id
-                WHERE redemption_requests.id = ? AND reps.shop_id = ? AND redemption_requests.status = 'pending'");
+                WHERE redemption_requests.id = ? AND reps.shop_id = ? AND redemption_requests.status = 'pending' FOR UPDATE");
             $stmt->bind_param('ii', $redemptionId, $shopId);
             $stmt->execute();
             $request = $stmt->get_result()->fetch_assoc();
@@ -64,13 +64,24 @@
                 SET status = 'approved', reviewed_at = NOW(), point_transaction_id = ? WHERE id = ?");
             $stmt->bind_param('ii', $transactionId, $redemptionId);
             $stmt->execute();
-        } elseif ($action === "reject") {
+            } elseif ($action === "reject") {
+                $redemptionId = (int) ($input["redemptionId"] ?? 0);
+
+                // A reason is required. Anything that isn't plain text (like an array) becomes blank
+                $reason = is_string($input["reason"] ?? null) ? trim($input["reason"]) : "";
+                if ($reason === "") {
+                    throw new Exception("Add a reason");
+                }
+                if (mb_strlen($reason) > 255) {
+                    throw new Exception("The reason can be up to 255 characters");
+                }
+
             // Mark it rejected, but only if it's pending AND belongs to this shop (no points change)
-            $redemptionId = (int) ($input["redemptionId"] ?? 0);
             $stmt = $db->prepare("UPDATE redemption_requests JOIN reps ON redemption_requests.rep_id = reps.id
-                SET redemption_requests.status = 'rejected', redemption_requests.reviewed_at = NOW()
+                SET redemption_requests.status = 'rejected', redemption_requests.reviewed_at = NOW(),
+                redemption_requests.rejection_reason = ?
                 WHERE redemption_requests.id = ? AND reps.shop_id = ? AND redemption_requests.status = 'pending'");
-            $stmt->bind_param('ii', $redemptionId, $shopId);
+            $stmt->bind_param('sii', $reason, $redemptionId, $shopId);
             $stmt->execute();
             if ($stmt->affected_rows === 0) {
                 throw new Exception("Request not found or already reviewed");

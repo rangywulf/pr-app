@@ -182,13 +182,13 @@ async function approveRedemption(redemptionId) {
     return true;
 }
 
-// Rejects a pending redemption; returns true if the server saved it
-async function rejectRedemption(redemptionId) {
+// Rejects a pending redemption with a reason (no points); returns true if the server saved it
+async function rejectRedemption(redemptionId, reason) {
     const redemption = getRedemptionRequests().find(redemption => redemption.id === redemptionId);
     if (redemption === undefined || redemption.status !== "pending") {
         return false;
     }
-    const reply = await sendRedeemAction({ action: "reject", redemptionId: redemptionId });
+    const reply = await sendRedeemAction({ action: "reject", redemptionId: redemptionId, reason: reason });
     if (reply.ok === false) {
         return false;
     }

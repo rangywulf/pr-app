@@ -227,19 +227,63 @@ function setUpCardButtons() {
             openConfirm(`Approve ${reward} for ${repName}?`, `${redemption.points} pts will come out of their balance`, "Approve", async function () {
                 if (await approveRedemption(redemptionId)) {
                     showToast("Redemption approved");
-                } else {
+                } else if (calculateBalance(redemption.repId) < redemption.points) {
                     showToast(`${repName} doesn't have enough points`);
+                } else {
+                    showToast("Couldn't approve that request. Refresh the page");
                 }
             });
         }
         else if (event.target.classList.contains("reject-button")) {
-            openConfirm(`Reject ${reward} for ${repName}?`, "No points will be taken", "Reject", async function () {
-                if (await rejectRedemption(redemptionId)) {
-                    showToast("Redemption rejected");
-                } else {
-                    showToast("Couldn't reject that request");
-                }
-            });
+            openReject(redemptionId, `Reject ${reward} for ${repName}?`, `No points will be taken. ${repName} will see the reason.`);
+        }
+    });
+}
+
+// The request the Reject popup is open for
+let requestToReject = null;
+
+// Opens the Reject popup with its words, and remembers which request it's for
+function openReject(redemptionId, title, note) {
+    requestToReject = redemptionId;
+    document.getElementById("reject-title").textContent = title;
+    document.getElementById("reject-note").textContent = note;
+    document.getElementById("reject-modal").showModal();
+}
+
+// Reject popup: Cancel closes it, Reject request sends the reason
+function setUpRejectModal() {
+    const modal = document.getElementById("reject-modal");
+    const form = document.getElementById("reject-form");
+    const reasonInput = document.getElementById("reject-reason");
+
+    document.getElementById("reject-cancel").addEventListener("click", function () {
+        modal.close();
+    });
+
+    // Clear the reason every time the popup closes
+    modal.addEventListener("close", function () {
+        form.reset();
+    });
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const reason = reasonInput.value.trim();
+
+        // Only spaces doesn't count as a reason
+        if (reason === "") {
+            reasonInput.value = "";
+            reasonInput.reportValidity();
+            return;
+        }
+
+        const saved = await rejectRedemption(requestToReject, reason);
+        modal.close();
+        refreshPage();
+        if (saved) {
+            showToast("Redemption rejected");
+        } else {
+            showToast("Couldn't reject that request");
         }
     });
 }
@@ -350,6 +394,7 @@ fillRepOptions();
 fillRewardOptions();
 setUpConfirmModal();
 setUpCardButtons();
+setUpRejectModal();
 setUpRefundButtons();
 setUpCustomFields();
 setUpAvailablePoints();
