@@ -28,7 +28,8 @@
         "home.php" => "Home",
         "submit.php" => "Submit a Post",
         "redeem.php" => "Redeem",
-        "history.php" => "Points History"
+        "history.php" => "Points History",
+        "rules.php" => "Rules"
     ];
     $currentFile = basename($_SERVER["SCRIPT_NAME"]);
 ?>

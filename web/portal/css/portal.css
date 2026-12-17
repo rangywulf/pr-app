@@ -226,6 +226,81 @@ main.container {
     font-size: 14px;
 }
 
+/* The shop's links, hashtags, and community, side by side. They stack when there's no room */
+.shop-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    margin-bottom: 16px;
+    padding: 20px 24px;
+    border: 1px solid var(--portal-line);
+    border-radius: 12px;
+    background: var(--portal-box);
+}
+
+.shop-info h2 {
+    margin-bottom: 12px;
+}
+
+.shop-links,
+.shop-hashtags {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* One link per line, with its icon on the left */
+.shop-links {
+    display: grid;
+    gap: 10px;
+}
+
+.shop-links li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.shop-links i {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.shop-links a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.shop-links a:hover {
+    text-decoration: underline;
+}
+
+/* Discord and Facebook group links use the shop's accent color */
+.shop-community i,
+.shop-community a {
+    color: var(--portal-accent);
+    font-weight: 600;
+}
+
+/* Hashtags in small rounded shapes */
+.shop-hashtags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.shop-hashtags li {
+    padding: 4px 12px;
+    border: 1px solid color-mix(in srgb, var(--color-text) 28%, transparent);
+    border-radius: 999px;
+    background: var(--color-bg);
+    font-size: 14px;
+    font-weight: 600;
+}
+
 /* ==========================================================
    Points history page
    ========================================================== */
@@ -868,6 +943,108 @@ main.container {
     color: var(--portal-soft-text);
     font-size: 15px;
 }
+/* ==========================================================
+   Rules page
+   ========================================================== */
+
+/* Title box on the left, rules on the right */
+.rules-page {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 16px;
+    max-width: 820px;
+}
+
+/* The title box uses the shop's button color, like the points box.
+   It matches the rules box on short lists, but never gets taller than 340px.
+   On long lists it stays in view while you scroll */
+.rules-title {
+    position: sticky;
+    top: 24px;
+    box-sizing: border-box;
+    max-height: 340px;
+    padding: 28px 24px;
+    border-radius: 12px;
+    background: var(--color-button);
+}
+
+.rules-title h1 {
+    margin-bottom: 14px;
+    color: var(--color-button-text);
+    font-size: 36px;
+    line-height: 1.05;
+}
+
+.rules-title .rules-intro {
+    margin: 0;
+    color: var(--color-button-text);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Both right-side boxes: the rules, or the "no rules" message */
+.rules-list,
+.rules-empty {
+    align-self: start;
+    border: 1px solid var(--portal-line);
+    border-radius: 12px;
+    background: var(--portal-box);
+}
+
+/* The numbers are drawn below */
+.rules-list {
+    margin: 0;
+    padding: 4px 24px;
+    list-style: none;
+    counter-reset: rule;
+}
+
+/* Number on the left, rule on the right. Long rules wrap and stay lined up */
+.rules-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 18px 0;
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    counter-increment: rule;
+}
+
+/* Thin line between rules */
+.rules-list li + li {
+    border-top: 1px solid var(--portal-line);
+}
+
+/* Big, bold number */
+.rules-list li::before {
+    content: counter(rule);
+    flex-shrink: 0;
+    min-width: 28px;
+    color: var(--color-heading);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+/* Message when the shop has no rules yet */
+.rules-empty {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.rules-empty h2 {
+    margin-bottom: 4px;
+    font-size: 18px;
+}
+
+.rules-empty p {
+    margin: 0;
+    color: var(--portal-soft-text);
+    font-size: 15px;
+}
 
 /* ==========================================================
    Phones
@@ -898,6 +1075,15 @@ main.container {
 
     .redeem-stats .points-box {
         grid-column: 1 / -1;
+    }
+
+    /* Red box on top, rules under it */
+    .rules-page {
+        grid-template-columns: 1fr;
+    }
+
+    .rules-title {
+        position: static;
     }
 
     /* Dates on one line, dropdown on the next */

@@ -19,9 +19,38 @@
     // Only the 3 newest rows. The rest are on the Points history page
     $history = getHistory($db, $repId, ["limit" => 3]);
 
+    // Get the shop's social media links
+    $stmt = $db->prepare("SELECT platform, handle, url FROM shop_links WHERE shop_id = ? ORDER BY id");
+    $stmt->bind_param('i', $rep["shop_id"]);
+    $stmt->execute();
+    $links = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+    // Get the shop's hashtags
+    $stmt = $db->prepare("SELECT hashtag FROM shop_hashtags WHERE shop_id = ? ORDER BY sort_order");
+    $stmt->bind_param('i', $rep["shop_id"]);
+    $stmt->execute();
+    $hashtags = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+    // Get the shop's Discord and Facebook group links
+    $stmt = $db->prepare("SELECT discord_url, facebook_group_url FROM shops WHERE id = ?");
+    $stmt->bind_param('i', $rep["shop_id"]);
+    $stmt->execute();
+    $community = $stmt->get_result()->fetch_assoc();
+
+    // Only use a link if it starts with http:// or https://
+    function safeLink($url) {
+        return preg_match('#^https?://#i', $url ?? "") ? $url : "";
+    }
+    $discordUrl = safeLink($community["discord_url"]);
+    $facebookGroupUrl = safeLink($community["facebook_group_url"]);
+    $hasCommunity = $discordUrl !== "" || $facebookGroupUrl !== "";
+
     $pageTitle = "Home";
     require __DIR__."/../shared/portal-header.php";
 ?>
+
+    <!-- Icons for the social media links -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <main class="container home-page">
         <div class="page-top">
@@ -62,6 +91,57 @@
                 <?php } ?>
             </section>
         </div>
+
+        <!-- The shop's links, hashtags, and community. Anything the shop left blank is hidden -->
+        <?php if ($links || $hashtags || $hasCommunity) { ?>
+            <div class="shop-info">
+                <?php if ($links) { ?>
+                    <section>
+                        <h2>Follow and tag us</h2>
+                        <ul class="shop-links">
+                            <?php foreach ($links as $link) {
+                                $url = safeLink($link["url"]);
+                                $words = $link["handle"] ?: ucfirst($link["platform"]);
+                            ?>
+                                <li>
+                                    <i class="bi bi-<?php echo htmlspecialchars($link["platform"]); ?>"></i>
+                                    <?php if ($url !== "") { ?>
+                                        <a href="<?php echo htmlspecialchars($url); ?>" target="_blank" rel="noopener"><?php echo htmlspecialchars($words); ?></a>
+                                    <?php } else { ?>
+                                        <?php echo htmlspecialchars($words); ?>
+                                    <?php } ?>
+                                </li>
+                            <?php } ?>
+                        </ul>
+                    </section>
+                <?php } ?>
+
+                <?php if ($hashtags) { ?>
+                    <section>
+                        <h2>Use our hashtags</h2>
+                        <ul class="shop-hashtags">
+                            <?php foreach ($hashtags as $row) { ?>
+                                <li><?php echo htmlspecialchars($row["hashtag"]); ?></li>
+                            <?php } ?>
+                        </ul>
+                    </section>
+                <?php } ?>
+
+                <?php if ($hasCommunity) { ?>
+                    <section>
+                        <h2>Join our community</h2>
+                        <ul class="shop-links shop-community">
+                            <?php if ($discordUrl !== "") { ?>
+                                <li><i class="bi bi-discord"></i><a href="<?php echo htmlspecialchars($discordUrl); ?>" target="_blank" rel="noopener">Join our Discord</a></li>
+                            <?php } ?>
+                            <?php if ($facebookGroupUrl !== "") { ?>
+                                <li><i class="bi bi-facebook"></i><a href="<?php echo htmlspecialchars($facebookGroupUrl); ?>" target="_blank" rel="noopener">Join our Facebook group</a></li>
+                            <?php } ?>
+                        </ul>
+                    </section>
+                <?php } ?>
+            </div>
+        <?php } ?>
 
         <!-- The 3 newest history rows -->
         <section class="history-box">

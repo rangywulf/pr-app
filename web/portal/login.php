@@ -96,7 +96,17 @@
                 if ($isOwner) {
                     header("Location: ../dashboard/index.php");
                 } else {
-                    header("Location: home.php");
+                    // The first time a rep logs in, show Onboarding. After that, go to Home
+                    $stmt = $db->prepare("SELECT onboarded_at FROM reps WHERE id = ?");
+                    $stmt->bind_param('i', $user["rep_id"]);
+                    $stmt->execute();
+                    $seenOnboarding = $stmt->get_result()->fetch_assoc()["onboarded_at"];
+
+                    if ($seenOnboarding === null) {
+                        header("Location: onboarding.php");
+                    } else {
+                        header("Location: home.php");
+                    }
                 }
                 exit;
             }

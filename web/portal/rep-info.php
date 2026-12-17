@@ -20,7 +20,7 @@
             reps.pr_code, reps.discount_code, reps.referral_code,
             shops.id AS shop_id, shops.shop_name, shops.timezone,
             shops.logo_path, shops.background_preset,
-            shops.button_color, shops.accent_color,
+            shops.button_color, shops.accent_color, shops.rules,
             (SELECT COALESCE(SUM(amount), 0)
                 FROM point_transactions
                 WHERE point_transactions.rep_id = reps.id) AS balance
