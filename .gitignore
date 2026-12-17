@@ -31,9 +31,15 @@ shiver-data.txt
 # Database exports that contain real data
 database/*.sql
 !database/schema.sql
+!database/2026-*.sql                            
 
 # Local database login (db.example.php is the shareable version)
 web/dashboard/db.php
+
+# Email settings (holds the Resend API key)     
+mail-config.php
+
+.env
 
 # Old text-file data
 web/landing/data/

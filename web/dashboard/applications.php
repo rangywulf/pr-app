@@ -2,6 +2,12 @@
     require_once __DIR__."/page.php";
     require_once __DIR__."/db.php";
     require_once __DIR__."/current-shop.php";
+    require_once __DIR__."/../shared/welcome-email.php";
+
+    // The session remembers what to show in the popup after the page reloads
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
 
     // Make MySQL problems throw an exception so the catch can roll everything back
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -39,13 +45,120 @@
         return "#";
     }
 
-    // Approve or Reject was clicked
+    // True when a real password is saved (real ones are scrambled and start with $)
+    function hasPassword($passwordHash) {
+        return substr($passwordHash ?? "", 0, 1) === '$';
+    }
+
+    // Makes a random code like K7QM-4XPR (no 0, O, 1, I, or L, since they look alike)
+    function makeInviteCode() {
+        $characters = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        $code = "";
+        for ($i = 0; $i < 8; $i++) {
+            if ($i === 4) {
+                $code .= "-";
+            }
+            $code .= $characters[random_int(0, strlen($characters) - 1)];
+        }
+        return $code;
+    }
+
+    // Saves a new 7-day invite code for a user, and returns the code and its end date
+    function giveInviteCode($db, $userId) {
+        // Pick another code in the very rare case that someone already has this one
+        do {
+            $code = makeInviteCode();
+            $stmt = $db->prepare("SELECT id FROM users WHERE invite_code = ?");
+            $stmt->bind_param('s', $code);
+            $stmt->execute();
+        } while ($stmt->get_result()->fetch_assoc() !== null);
+
+        // MySQL sets the date, because set-password.php checks it with MySQL's clock
+        $stmt = $db->prepare("UPDATE users
+            SET password_hash = NULL, invite_code = ?, invite_expires_at = DATE_ADD(NOW(), INTERVAL 7 DAY)
+            WHERE id = ?");
+        $stmt->bind_param('si', $code, $userId);
+        $stmt->execute();
+
+        $stmt = $db->prepare("SELECT DATE_FORMAT(invite_expires_at, '%M %e, %Y') AS expires_on FROM users WHERE id = ?");
+        $stmt->bind_param('i', $userId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        return array("code" => $code, "expiresOn" => $row['expires_on']);
+    }
+
+    // Finds the start of a rep's codes that nobody else in this shop has
+    // Ben Green: BENG, then BENGR, then BENGRE...
+    function makeCodeBase($db, $shopId, $name) {
+        $nameParts = explode(" ", trim($name));
+        $first = strtoupper(preg_replace("/[^A-Za-z]/", "", $nameParts[0]));
+        $last = "";
+        if (count($nameParts) > 1) {
+            $last = strtoupper(preg_replace("/[^A-Za-z]/", "", end($nameParts)));
+        }
+        if ($first.$last === "") {
+            $first = "REP";
+        }
+
+        // Every choice to try, shortest first
+        $choices = array();
+        if ($last === "") {
+            $choices[] = $first;
+        }
+        for ($length = 1; $length <= strlen($last); $length++) {
+            $choices[] = $first.substr($last, 0, $length);
+        }
+        // If the whole name is taken too, add a letter to the end
+        foreach (range("A", "Z") as $letter) {
+            $choices[] = $first.$last.$letter;
+        }
+
+        foreach ($choices as $choice) {
+            $prCode = $choice."10";
+            $discountCode = $choice."30";
+            $referralCode = $choice."REF";
+            $stmt = $db->prepare("SELECT id FROM reps
+                WHERE shop_id = ? AND (pr_code = ? OR discount_code = ? OR referral_code = ?)");
+            $stmt->bind_param('isss', $shopId, $prCode, $discountCode, $referralCode);
+            $stmt->execute();
+            if ($stmt->get_result()->fetch_assoc() === null) {
+                return $choice;
+            }
+        }
+        throw new Exception("No free rep code for this name");
+    }
+
+    // Sends the welcome email, and saves what the popup should show after the reload
+    function emailAndRemember($db, $shopId, $name, $email, $invite) {
+        // The shop's name, and the owner's email for replies
+        $stmt = $db->prepare("SELECT shops.shop_name, users.email
+            FROM shops JOIN users ON shops.owner_user_id = users.id
+            WHERE shops.id = ?");
+        $stmt->bind_param('i', $shopId);
+        $stmt->execute();
+        $shop = $stmt->get_result()->fetch_assoc();
+
+        // $invite is null when the rep already has a password
+        $code = $invite['code'] ?? null;
+        $expiresOn = $invite['expiresOn'] ?? null;
+        $sent = sendWelcomeEmail($name, $email, $shop['shop_name'], $shop['email'], $code, $expiresOn);
+
+        $_SESSION['invite_popup'] = array(
+            "name" => $name,
+            "email" => $email,
+            "code" => $code,
+            "expiresOn" => $expiresOn,
+            "sent" => $sent
+        );
+    }
+
+    // Approve, Reject, or New code was clicked
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // The id must be a whole number above 0 (an array or text becomes false)
         $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT, array("options" => array("min_range" => 1)));
-        // The action must be one of the two buttons (this value also goes into the redirect address)
+        // The action must be one of the three buttons (this value also goes into the redirect address)
         $action = $_POST['action'] ?? '';
-        $allowedActions = array("approved", "rejected");
+        $allowedActions = array("approved", "rejected", "new_code");
         if ($id === false || !is_string($action) || !in_array($action, $allowedActions, true)) {
             header("Location: applications.php?done=error");
             exit;
@@ -66,12 +179,14 @@
             }
         } elseif ($action === "approved") {
             // Approve: create the rep in several tables, all or nothing
+            $problem = "error";
             try {
                 $db->begin_transaction();
 
                 // a. Load the application being approved (only if it's still pending)
+                // FOR UPDATE locks it, so a double click can't approve it twice
                 $stmt = $db->prepare("SELECT shop_id, name, email, instagram, tiktok, youtube, facebook, threads
-                    FROM applications WHERE id = ? AND shop_id = ? AND status = 'pending'");
+                    FROM applications WHERE id = ? AND shop_id = ? AND status = 'pending' FOR UPDATE");
                 $stmt->bind_param('ii', $id, $shopId);
                 $stmt->execute();
                 $app = $stmt->get_result()->fetch_assoc();
@@ -80,41 +195,53 @@
                 }
 
                 // b. Find the applicant's user account by email, or create one
-                $stmt = $db->prepare("SELECT id FROM users WHERE email = ?");
+                $stmt = $db->prepare("SELECT id, password_hash FROM users WHERE email = ?");
                 $stmt->bind_param('s', $app['email']);
                 $stmt->execute();
                 $user = $stmt->get_result()->fetch_assoc();
+                $invite = null;
+                $repStatus = "invited";
                 if ($user !== null) {
-                    // Already has an account (reps for another shop), so reuse it
+                    // Already has an account (maybe from another shop), so reuse it
                     $userId = $user['id'];
+
+                    // Stop if they're already on this shop's team
+                    $stmt = $db->prepare("SELECT id FROM reps WHERE user_id = ? AND shop_id = ?");
+                    $stmt->bind_param('ii', $userId, $shopId);
+                    $stmt->execute();
+                    if ($stmt->get_result()->fetch_assoc() !== null) {
+                        $problem = "already";
+                        throw new Exception("Already on this team");
+                    }
                 } else {
-                    // New person: create an account with no password yet (invite flow)
-                    $stmt = $db->prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, 'not-set-yet', 'rep')");
+                    // New person: create an account with no password yet
+                    $stmt = $db->prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, NULL, 'rep')");
                     $stmt->bind_param('ss', $app['name'], $app['email']);
                     $stmt->execute();
                     $userId = $db->insert_id;
                 }
 
-                // c. Create the rep row for this shop, starting as invited
-                // Codes use first name + last initial, like BENG10 (letters only, all caps)
-                $nameParts = explode(" ", trim($app['name']));
-                $first = $nameParts[0];
-                $lastInitial = "";
-                if (count($nameParts) > 1) {
-                    $lastInitial = substr(end($nameParts), 0, 1);
+                // c. No password yet: give them an invite code. Has a password: they can log in right away
+                if ($user !== null && hasPassword($user['password_hash'])) {
+                    $repStatus = "active";
+                } else {
+                    $invite = giveInviteCode($db, $userId);
                 }
-                $codeBase = strtoupper(preg_replace("/[^A-Za-z]/", "", $first.$lastInitial));
+
+                // d. Create the rep row for this shop
+                // Codes use first name + last initial, like BENG10 (letters only, all caps)
+                $codeBase = makeCodeBase($db, $shopId, $app['name']);
                 $prCode = $codeBase."10";
                 $discountCode = $codeBase."30";
                 $referralCode = $codeBase."REF";
 
                 $stmt = $db->prepare("INSERT INTO reps (user_id, shop_id, pr_code, discount_code, referral_code, status)
-                    VALUES (?, ?, ?, ?, ?, 'invited')");
-                $stmt->bind_param('iisss', $userId, $app['shop_id'], $prCode, $discountCode, $referralCode);
+                    VALUES (?, ?, ?, ?, ?, ?)");
+                $stmt->bind_param('iissss', $userId, $shopId, $prCode, $discountCode, $referralCode, $repStatus);
                 $stmt->execute();
                 $repId = $db->insert_id;
 
-                // d. Add a social account for each handle they filled in (skip ones already on file)
+                // e. Add a social account for each handle they filled in (skip ones already on file)
                 $platforms = array("instagram", "tiktok", "youtube", "facebook", "threads");
                 foreach ($platforms as $platform) {
                     $handle = trim($app[$platform] ?? "");
@@ -131,7 +258,7 @@
                     }
                 }
 
-                // e. Mark the application approved and link it to the new rep
+                // f. Mark the application approved and link it to the new rep
                 $stmt = $db->prepare("UPDATE applications SET status = 'approved', reviewed_at = NOW(), rep_id = ? WHERE id = ?");
                 $stmt->bind_param('ii', $repId, $id);
                 $stmt->execute();
@@ -139,13 +266,45 @@
                 $db->commit();
             } catch (Exception $e) {
                 $db->rollback();
+                $action = $problem;
+            }
+
+            // Only send the email after everything is saved
+            if ($action === "approved") {
+                emailAndRemember($db, $shopId, $app['name'], $app['email'], $invite);
+            }
+        } elseif ($action === "new_code") {
+            // New code: only for this shop's approved reps who don't have a password yet
+            try {
+                $stmt = $db->prepare("SELECT users.id, users.name, users.email, users.password_hash
+                    FROM applications
+                    JOIN reps ON applications.rep_id = reps.id
+                    JOIN users ON reps.user_id = users.id
+                    WHERE applications.id = ? AND applications.shop_id = ? AND applications.status = 'approved'");
+                $stmt->bind_param('ii', $id, $shopId);
+                $stmt->execute();
+                $user = $stmt->get_result()->fetch_assoc();
+                if ($user === null || hasPassword($user['password_hash'])) {
+                    throw new Exception("This rep doesn't need a code");
+                }
+                $invite = giveInviteCode($db, $user['id']);
+                emailAndRemember($db, $shopId, $user['name'], $user['email'], $invite);
+            } catch (Exception $e) {
                 $action = "error";
             }
+
+            // Stay on the Approved tab
+            header("Location: applications.php?status=approved&done=".$action);
+            exit;
         }
 
         header("Location: applications.php?done=".$action);
         exit;
     }
+
+    // Pick up what the popup should show, then forget it so a refresh doesn't show it again
+    $popup = $_SESSION['invite_popup'] ?? null;
+    unset($_SESSION['invite_popup']);
 
     // Which tab is open, from the address bar (Pending if there isn't one)
     $status = $_GET['status'] ?? 'pending';
@@ -155,15 +314,25 @@
     }
 
     // Read this shop's applications from the database, in the same column order as the old text file
-    $query = "SELECT name, email,
+    // The last two are for the Invite column: how the invite is going, and the code
+    $query = "SELECT applications.name, applications.email,
         COALESCE(instagram, ''), COALESCE(tiktok, ''), COALESCE(youtube, ''),
         COALESCE(facebook, ''), COALESCE(threads, ''),
         IF(other_shops, 'yes', 'no'), COALESCE(shop_list, ''),
         IF(bought_before, 'yes', 'no'), source,
         COALESCE(referral_code_used, ''), why_join,
-        submitted_at, status, id
+        submitted_at, applications.status, applications.id,
+        CASE
+            WHEN users.id IS NULL THEN 'none'
+            WHEN users.password_hash LIKE '\$%' THEN 'joined'
+            WHEN users.invite_expires_at > NOW() THEN 'waiting'
+            ELSE 'expired'
+        END,
+        COALESCE(users.invite_code, '')
         FROM applications
-        WHERE shop_id = ?
+        LEFT JOIN reps ON applications.rep_id = reps.id
+        LEFT JOIN users ON reps.user_id = users.id
+        WHERE applications.shop_id = ?
         ORDER BY submitted_at DESC";
     $stmt = $db->prepare($query);
     $stmt->bind_param('i', $shopId);
@@ -252,7 +421,7 @@
                             <p class="application-why"><?= htmlspecialchars($application[12]) ?></p>
                         </div>
                         <div class="post-footer">
-                            <form method="post" action="applications.php" class="post-actions application-form" data-name="<?= htmlspecialchars($application[0]) ?>">
+                            <form method="post" action="applications.php" class="post-actions application-form" data-name="<?= htmlspecialchars($application[0]) ?>" data-email="<?= htmlspecialchars($application[1]) ?>">
                                 <input type="hidden" name="id" value="<?= (int) $application[15] ?>">
                                 <button type="submit" name="action" value="approved" class="button-link approve-button">Approve</button>
                                 <button type="submit" name="action" value="rejected" class="button-link button-secondary reject-button">Reject</button>
@@ -275,6 +444,9 @@
                         <?php if ($status === "all"): ?>
                             <th>Status</th>
                         <?php endif; ?>
+                        <?php if ($status === "approved"): ?>
+                            <th>Invite</th>
+                        <?php endif; ?>
                     </tr>
                 </thead>
                 <tbody>
@@ -292,11 +464,64 @@
                             <?php if ($status === "all"): ?>
                                 <td><span class="badge badge-<?= htmlspecialchars($application[14]) ?>"><?= htmlspecialchars($application[14]) ?></span></td>
                             <?php endif; ?>
+                            <?php if ($status === "approved"): ?>
+                                <td>
+                                    <?php if ($application[16] === "joined"): ?>
+                                        <span class="badge badge-active">Joined</span>
+                                    <?php elseif ($application[16] === "waiting"): ?>
+                                        <span class="code"><?= htmlspecialchars($application[17]) ?></span>
+                                        <button type="button" class="button-link button-secondary copy-code" data-code="<?= htmlspecialchars($application[17]) ?>">Copy</button>
+                                    <?php elseif ($application[16] === "expired"): ?>
+                                        <form method="post" action="applications.php" class="application-form" data-name="<?= htmlspecialchars($application[0]) ?>" data-email="<?= htmlspecialchars($application[1]) ?>">
+                                            <input type="hidden" name="id" value="<?= (int) $application[15] ?>">
+                                            <span class="badge badge-paused">Expired</span>
+                                            <button type="submit" name="action" value="new_code" class="button-link button-secondary">New code</button>
+                                        </form>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
+    <?php endif; ?>
+
+    <!-- Confirm popup for Approve, Reject, and New code (text filled in by applications.js) -->
+    <dialog id="confirm-modal" class="modal">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="modal-actions">
+            <button type="button" id="confirm-cancel" class="button-link button-secondary">Cancel</button>
+            <button type="button" id="confirm-ok" class="button-link"></button>
+        </div>
+    </dialog>
+
+    <?php if ($popup !== null): ?>
+        <!-- Popup with the invite code (opened by applications.js after the page reloads) -->
+        <dialog id="invite-modal" class="modal">
+            <?php if ($popup['code'] === null): ?>
+                <h2><?= htmlspecialchars($popup['name']) ?> is on the team!</h2>
+                <p>They already have a Shiver account, so they can log in with the password they use now.</p>
+            <?php else: ?>
+                <h2>Invite code for <?= htmlspecialchars($popup['name']) ?></h2>
+                <div class="panel-card post-footer">
+                    <span class="code panel-stat-value"><?= htmlspecialchars($popup['code']) ?></span>
+                    <button type="button" class="button-link button-secondary copy-code" data-code="<?= htmlspecialchars($popup['code']) ?>">Copy</button>
+                </div>
+                <p>Works until <?= htmlspecialchars($popup['expiresOn']) ?>.</p>
+            <?php endif; ?>
+
+            <?php if ($popup['sent']): ?>
+                <p>We emailed them at <?= htmlspecialchars($popup['email']) ?>.</p>
+            <?php else: ?>
+                <p class="form-error">We couldn't send the email to <?= htmlspecialchars($popup['email']) ?>. Please let them know yourself.</p>
+            <?php endif; ?>
+
+            <div class="modal-actions">
+                <button type="button" id="invite-done" class="button-link">Done</button>
+            </div>
+        </dialog>
     <?php endif; ?>
 
     <!-- Toast message in the corner (filled in by applications.js) -->

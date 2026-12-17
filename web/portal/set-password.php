@@ -33,6 +33,13 @@
     $errors = [];
     $email = "";
     $inviteCode = "";
+
+    // The email button puts the code in the address, so fill in the box with it
+    // Only letters, numbers, and dashes are allowed
+    $codeFromLink = $_GET["code"] ?? "";
+    if (is_string($codeFromLink) && preg_match('/^[A-Za-z0-9-]{1,20}$/', $codeFromLink)) {
+        $inviteCode = $codeFromLink;
+    }
     $saved = false;
 
     // Only runs after the rep presses Create account

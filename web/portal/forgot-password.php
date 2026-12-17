@@ -10,6 +10,7 @@
     header("Referrer-Policy: same-origin");
 
     require_once __DIR__."/../dashboard/db.php";
+    require_once __DIR__."/../shared/reset-email.php";
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
     // Clean one form field: handle a missing field, remove tabs/newlines, trim spaces
@@ -34,29 +35,6 @@
     $email = "";
     $sent = false;
 
-    // Put the reset link in a private file. Only for testing on this computer.
-    // When Shiver goes live, this function sends a real email instead
-    function saveResetLink($email, $token) {
-        // Never write links to a file on a live website
-        if (!in_array($_SERVER["REMOTE_ADDR"], ["127.0.0.1", "::1"], true)) {
-            return;
-        }
-
-        // Make the private folder the first time, and block browsers from opening it
-        $folder = __DIR__."/private";
-        if (!is_dir($folder)) {
-            mkdir($folder);
-        }
-        if (!file_exists($folder."/.htaccess")) {
-            file_put_contents($folder."/.htaccess", "Require all denied\n");
-        }
-
-        $portalFolder = dirname($_SERVER["SCRIPT_NAME"]);
-        $link = "http://".$_SERVER["HTTP_HOST"].$portalFolder."/reset-password.php?token=".$token;
-        $line = date("Y-m-d H:i:s")." | ".$email." | ".$link."\n";
-        file_put_contents($folder."/reset-links.log", $line, FILE_APPEND | LOCK_EX);
-    }
-
     // Only runs after someone presses Send reset link
     if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $email = cleanField("email");
@@ -67,13 +45,24 @@
 
         if (count($errors) === 0) {
             // Only people who already have a password can reset it
-            $stmt = $db->prepare("SELECT id, email FROM users
+            $stmt = $db->prepare("SELECT id, name, email FROM users
                 WHERE email = ? AND password_hash IS NOT NULL");
             $stmt->bind_param('s', $email);
             $stmt->execute();
             $user = $stmt->get_result()->fetch_assoc();
 
+            // Was a link already sent in the last 5 minutes?
+            $justSent = false;
             if ($user) {
+                $stmt = $db->prepare("SELECT id FROM password_resets
+                    WHERE user_id = ? AND created_at > DATE_SUB(NOW(), INTERVAL 5 MINUTE)");
+                $stmt->bind_param('i', $user["id"]);
+                $stmt->execute();
+                $justSent = $stmt->get_result()->fetch_assoc() !== null;
+            }
+
+            // Wait 5 minutes between emails, so nobody can flood an inbox or use up the daily limit
+            if ($user && !$justSent) {
                 // Make a long random code for the link
                 $token = bin2hex(random_bytes(32));
 
@@ -90,8 +79,14 @@
                     VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR))");
                 $stmt->bind_param('is', $user["id"], $tokenHash);
                 $stmt->execute();
+                $resetId = $db->insert_id;
 
-                saveResetLink($user["email"], $token);
+                // If the email didn't go out, remove the link so they can try again right away
+                if (!sendResetEmail($user["name"], $user["email"], $token)) {
+                    $stmt = $db->prepare("DELETE FROM password_resets WHERE id = ?");
+                    $stmt->bind_param('i', $resetId);
+                    $stmt->execute();
+                }
             }
 
             // Show the same message whether or not the email has an account
