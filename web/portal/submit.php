@@ -51,7 +51,7 @@
 
     // Only this shop's featured products
     $products = [];
-    $stmt = $db->prepare("SELECT id, name FROM featured_products WHERE shop_id = ? ORDER BY name");
+    $stmt = $db->prepare("SELECT id, name FROM featured_products WHERE shop_id = ? AND is_active = 1 ORDER BY name");
     $stmt->bind_param("i", $shopId);
     $stmt->execute();
     foreach ($stmt->get_result() as $row) {
@@ -61,6 +61,18 @@
     // What the rep typed or picked, so it stays there if something is wrong
     $form = ["url" => "", "platform" => "", "promo_id" => 0, "product_id" => 0];
     $errors = [];
+    
+    // Came from a promo's button: pick that promo, but only if it's one of this shop's promos running today
+    $pickedPromo = (int) filter_input(INPUT_GET, "promo", FILTER_VALIDATE_INT);
+    if (isset($promos[$pickedPromo])) {
+        $form["promo_id"] = $pickedPromo;
+    }
+
+    // Came from a product's button: pick that product, but only if it's one of this shop's products
+    $pickedProduct = (int) filter_input(INPUT_GET, "product", FILTER_VALIDATE_INT);
+    if (isset($products[$pickedProduct])) {
+        $form["product_id"] = $pickedProduct;
+    }
 
     // Check and save the post when the form is sent
     require __DIR__."/submit-save.php";

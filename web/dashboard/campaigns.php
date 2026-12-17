@@ -4,6 +4,7 @@
     //   Products tab: products the owner wants reps to feature
     // Saves with plain forms that post back to this same page (like Contact us)
     // Promos can have up to 5 graphics (PNG/JPG, 5 MB each) for reps to download
+    // A product's picture comes from its product link, unless the owner uploads one
 
     // Hide error details from visitors; log them instead (security checklist #8)
     ini_set('display_errors', 0);
@@ -81,6 +82,9 @@
     // Promo graphics limits
     const MAX_GRAPHICS = 5;                    // per promo
     const MAX_GRAPHIC_SIZE = 5 * 1024 * 1024;  // 5 MB each
+
+    // Stop reading a product page after this much
+    const MAX_PAGE_SIZE = 2 * 1024 * 1024;     // 2 MB
 
     // Turns $_FILES['graphics'] into a simple list, skipping empty slots
     function uploadedGraphics() {
@@ -168,6 +172,143 @@
         if (is_dir($folder) && count(scandir($folder)) === 2) {
             rmdir($folder);
         }
+    }
+
+    // The picture picked for a product, in the same kind of list checkGraphics() uses (empty if none)
+    function uploadedPicture() {
+        $file = $_FILES['picture'] ?? null;
+        if (!is_array($file) || !is_string($file['name'] ?? null) || $file['error'] === UPLOAD_ERR_NO_FILE) {
+            return array();
+        }
+        return array(array(
+            "tmp"   => $file['tmp_name'],
+            "size"  => (int) $file['size'],
+            "error" => $file['error'],
+        ));
+    }
+
+    // Moves a checked product picture into the shop's folder; returns its path, or "" if it didn't work
+    function saveProductPicture($shopId, $picture) {
+        $relativeFolder = "uploads/shop-".$shopId."/products";
+        $folder = __DIR__."/".$relativeFolder;
+        if (!is_dir($folder)) {
+            mkdir($folder, 0755, true);
+        }
+        $path = $relativeFolder."/product-".date("Ymd-His")."-".bin2hex(random_bytes(4)).$picture['ext'];
+        return move_uploaded_file($picture['tmp'], __DIR__."/".$path) ? $path : "";
+    }
+
+    // True if a product's picture was uploaded here (not a link to another site)
+    function isUploadedPicture($path, $shopId) {
+        return strpos((string) $path, "uploads/shop-".$shopId."/products/") === 0;
+    }
+
+    // Deletes an uploaded product picture; pictures on other sites are left alone
+    function deleteProductPicture($path, $shopId) {
+        if (isUploadedPicture($path, $shopId) && is_file(__DIR__."/".$path)) {
+            unlink(__DIR__."/".$path);
+        }
+    }
+
+    // Opens a product page and returns [its address, its HTML]. Both are "" if it can't be opened
+    // Only public websites are allowed, so nobody can use this to reach private computers
+    function openProductPage($url) {
+        $nothing = array("", "");
+        if (!function_exists("curl_init")) {
+            error_log("campaigns.php: turn on PHP's curl extension to get product pictures");
+            return $nothing;
+        }
+
+        // Some links send you on to another page; follow up to 3 of those, checking each one
+        for ($try = 0; $try < 4; $try++) {
+            $parts = parse_url($url);
+            $scheme = strtolower($parts['scheme'] ?? "");
+            $host = $parts['host'] ?? "";
+            $port = $parts['port'] ?? ($scheme === "https" ? 443 : 80);
+            if (!isUrlOrBlank($url) || $host === "" || !in_array($port, array(80, 443), true)) {
+                return $nothing;
+            }
+
+            // Every address the website uses must be a public one
+            $addresses = gethostbynamel($host);
+            if (!$addresses) {
+                return $nothing;
+            }
+            foreach ($addresses as $address) {
+                if (!filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                    return $nothing;
+                }
+            }
+
+            $html = "";
+            $curl = curl_init($url);
+            curl_setopt_array($curl, array(
+                CURLOPT_RESOLVE        => array($host.":".$port.":".$addresses[0]),   // use the address we checked
+                CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
+                CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_CONNECTTIMEOUT => 4,
+                CURLOPT_TIMEOUT        => 6,
+                CURLOPT_ENCODING       => "",
+                CURLOPT_USERAGENT      => "Mozilla/5.0 (compatible; Shiver link preview)",
+                CURLOPT_WRITEFUNCTION  => function ($curl, $chunk) use (&$html) {
+                    $html .= $chunk;
+                    return strlen($html) > MAX_PAGE_SIZE ? 0 : strlen($chunk);   // 0 stops reading
+                },
+            ));
+            // Use Windows' own list of trusted websites when PHP supports it
+            if (defined("CURLSSLOPT_NATIVE_CA")) {
+                curl_setopt($curl, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
+            }
+            curl_exec($curl);
+
+            $nextUrl = curl_getinfo($curl, CURLINFO_REDIRECT_URL);
+            if ($nextUrl) {
+                $url = $nextUrl;
+                continue;
+            }
+            if (curl_getinfo($curl, CURLINFO_RESPONSE_CODE) !== 200 || $html === "") {
+                error_log("campaigns.php: couldn't open a product page. ".curl_error($curl));
+                return $nothing;
+            }
+            return array($url, $html);
+        }
+        return $nothing;
+    }
+
+    // Finds a product page's preview picture (the one that shows when you share its link); "" if there isn't one
+    function findProductPicture($productUrl) {
+        [$pageUrl, $html] = openProductPage($productUrl);
+        if ($html === "") {
+            return "";
+        }
+
+        // Collect the page's preview picture tags
+        $found = array();
+        $page = new DOMDocument();
+        libxml_use_internal_errors(true);   // real pages often have messy HTML
+        $page->loadHTML($html);
+        libxml_clear_errors();
+        foreach ($page->getElementsByTagName("meta") as $meta) {
+            $tag = strtolower($meta->getAttribute("property") ?: $meta->getAttribute("name"));
+            $content = trim($meta->getAttribute("content"));
+            if ($content !== "" && !isset($found[$tag])) {
+                $found[$tag] = $content;
+            }
+        }
+        $picture = $found["og:image:secure_url"] ?? $found["og:image"] ?? $found["twitter:image"] ?? "";
+
+        // Turn a short address into a full one
+        $parts = parse_url($pageUrl);
+        if (strpos($picture, "//") === 0) {
+            $picture = $parts['scheme'].":".$picture;
+        } elseif (strpos($picture, "/") === 0) {
+            $picture = $parts['scheme']."://".$parts['host'].$picture;
+        }
+        if (strtolower($parts['scheme']) === "https") {
+            $picture = preg_replace('/^http:/i', "https:", $picture);
+        }
+        return (isUrlOrBlank($picture) && mb_strlen($picture) <= 255) ? $picture : "";
     }
 
 
@@ -337,10 +478,23 @@
                 $form = array(
                     "name"      => textOf($_POST['name'] ?? null),
                     "url"       => textOf($_POST['url'] ?? null),
-                    "image_url" => textOf($_POST['image_url'] ?? null),
+                    "image_url" => "",
                     "note"      => textOf($_POST['note'] ?? null),
                     "is_active" => textOf($_POST['is_active'] ?? null) === "1" ? 1 : 0,
                 );
+
+                // Editing: the product must be this shop's; get the link and picture it has now
+                $oldProduct = array("url" => null, "image_url" => null);
+                if ($id > 0) {
+                    $stmt = $db->prepare("SELECT url, image_url FROM featured_products WHERE id = ? AND shop_id = ?");
+                    $stmt->bind_param('ii', $id, $shopId);
+                    $stmt->execute();
+                    $oldProduct = $stmt->get_result()->fetch_assoc();
+                    if ($oldProduct === null) {
+                        goToTab("products", "Product not found");
+                    }
+                    $form['image_url'] = $oldProduct['image_url'] ?? "";
+                }
 
                 // Check every field (checklist #3 and #4)
                 if ($form['name'] === "" || mb_strlen($form['name']) > 100) {
@@ -349,38 +503,69 @@
                 if (!isUrlOrBlank($form['url']) || mb_strlen($form['url']) > 255) {
                     $errors[] = "The product link isn't a valid web address.";
                 }
-                if (!isUrlOrBlank($form['image_url']) || mb_strlen($form['image_url']) > 255) {
-                    $errors[] = "The image link isn't a valid web address.";
-                }
                 if (mb_strlen($form['note']) > 255) {
                     $errors[] = "The note can be up to 255 characters.";
                 }
 
+                // Check the uploaded picture, if there is one (same rules as promo graphics)
+                [$pictureProblems, $newPictures] = checkGraphics(uploadedPicture(), 1);
+                $errors = array_merge($errors, $pictureProblems);
+
                 // Only save when nothing is wrong (checklist #9)
                 if (count($errors) === 0) {
                     $url = blankToNull($form['url']);
-                    $imageUrl = blankToNull($form['image_url']);
                     $note = blankToNull($form['note']);
+                    $oldImage = $oldProduct['image_url'];
+
+                    // Pick the picture: a new upload first, then an earlier upload, then the product page's picture
+                    $imageUrl = null;
+                    if (count($newPictures) > 0) {
+                        $imageUrl = blankToNull(saveProductPicture($shopId, $newPictures[0]));
+                    }
+                    if ($imageUrl === null && isUploadedPicture($oldImage, $shopId)) {
+                        $imageUrl = $oldImage;
+                    }
+                    if ($imageUrl === null && $url !== null) {
+                        $imageUrl = blankToNull(findProductPicture($url));
+                    }
+                    // Couldn't get one this time, but the link is the same: keep the picture it had
+                    if ($imageUrl === null && $url === $oldProduct['url']) {
+                        $imageUrl = $oldImage;
+                    }
+                    $pictureNote = $imageUrl === null ? ", but it has no picture yet. Click Edit to upload one." : "";
+
                     if ($id > 0) {
                         // Edit: only this shop's product can change (checklist #6)
                         $stmt = $db->prepare("UPDATE featured_products SET name = ?, url = ?, image_url = ?, note = ?, is_active = ?
                             WHERE id = ? AND shop_id = ?");
                         $stmt->bind_param('ssssiii', $form['name'], $url, $imageUrl, $note, $form['is_active'], $id, $shopId);
                         $stmt->execute();
-                        goToTab("products", "Product saved");
+                        if ($oldImage !== $imageUrl) {
+                            deleteProductPicture($oldImage, $shopId);
+                        }
+                        goToTab("products", "Product saved".$pictureNote);
                     }
                     $stmt = $db->prepare("INSERT INTO featured_products (shop_id, name, url, image_url, note, is_active)
                         VALUES (?, ?, ?, ?, ?, ?)");
                     $stmt->bind_param('issssi', $shopId, $form['name'], $url, $imageUrl, $note, $form['is_active']);
                     $stmt->execute();
-                    goToTab("products", "Product added");
+                    goToTab("products", "Product added".$pictureNote);
                 }
                 $editId = $id;   // errors: show the form again with what was typed
 
             } elseif ($action === "delete_product") {
+                // Find its picture first (only if the product is this shop's)
+                $stmt = $db->prepare("SELECT image_url FROM featured_products WHERE id = ? AND shop_id = ?");
+                $stmt->bind_param('ii', $id, $shopId);
+                $stmt->execute();
+                $oldProduct = $stmt->get_result()->fetch_assoc();
+
                 $stmt = $db->prepare("DELETE FROM featured_products WHERE id = ? AND shop_id = ?");
                 $stmt->bind_param('ii', $id, $shopId);
                 $stmt->execute();
+                if ($oldProduct !== null) {
+                    deleteProductPicture($oldProduct['image_url'], $shopId);
+                }
                 goToTab("products", "Product deleted");
 
             } else {
@@ -602,22 +787,29 @@
             <?php if (count($errors) > 0): ?>
                 <p class="form-error"><?= e(implode(" ", $errors)) ?></p>
             <?php endif; ?>
-            <form method="post" action="campaigns.php?tab=products">
+            <form method="post" action="campaigns.php?tab=products" enctype="multipart/form-data">
                 <input type="hidden" name="action" value="save_product">
                 <input type="hidden" name="id" value="<?= $editId ?>">
                 <div class="form-field">
                     <label for="product-name">Name</label>
                     <input type="text" id="product-name" name="name" maxlength="100" required value="<?= e($form['name']) ?>" placeholder="Holo Moon sticker sheet">
                 </div>
-                <div class="campaign-row">
-                    <div class="form-field">
-                        <label for="product-url">Product link</label>
-                        <input type="url" id="product-url" name="url" maxlength="255" value="<?= e($form['url']) ?>" placeholder="https://">
-                    </div>
-                    <div class="form-field">
-                        <label for="product-image">Image link</label>
-                        <input type="url" id="product-image" name="image_url" maxlength="255" value="<?= e($form['image_url']) ?>" placeholder="https://">
-                    </div>
+                <div class="form-field">
+                    <label for="product-url">Product link</label>
+                    <input type="url" id="product-url" name="url" maxlength="255" value="<?= e($form['url']) ?>" placeholder="https://">
+                    <p class="field-hint">We'll get the picture from this page when you save.</p>
+                </div>
+                <div class="form-field">
+                    <?php if ($editId > 0 && !empty($form['image_url'])): ?>
+                        <!-- The picture reps see now -->
+                        <label for="product-picture">Picture</label>
+                        <img src="<?= e($form['image_url']) ?>" alt="Current product picture" class="file-thumb" width="96" height="96">
+                        <p class="field-hint"><?= isUploadedPicture($form['image_url'], $shopId) ? "Your uploaded picture" : "From your product link" ?></p>
+                    <?php else: ?>
+                        <label for="product-picture">Upload a picture (optional)</label>
+                    <?php endif; ?>
+                    <input type="file" id="product-picture" name="picture" accept="image/png, image/jpeg">
+                    <p class="field-hint">Use this if you want a different picture. PNG or JPG, up to 5 MB.</p>
                 </div>
                 <div class="form-field">
                     <label for="product-note">Note for reps</label>
@@ -738,6 +930,40 @@
 
     <!-- Toast message in the corner -->
     <div id="toast" class="toast hidden" role="status"></div>
+
+    <?php if ($editId > 0): ?>
+    <!-- Edit popup: the Edit form moves in here, so it doesn't look like the Add form -->
+    <dialog id="edit-modal" class="modal" style="box-sizing: border-box; width: 600px; max-width: calc(100% - 32px)"></dialog>
+    <script>
+        (function () {
+            const modal = document.getElementById("edit-modal");
+            const panel = document.querySelector(".campaign-panel");   // the Edit form is the first box on the page
+
+            // Put the product or promo's name in the title
+            panel.querySelector(".panel-title").textContent = <?= json_encode("Edit ".($form['name'] !== "" ? $form['name'] : "details"), JSON_HEX_TAG) ?>;
+
+            // Move the whole form into the popup, and remove the empty box it leaves behind
+            modal.append(...panel.childNodes);
+            panel.remove();
+
+            
+            // Center the popup over the page content, not over the sidebar
+            const area = document.querySelector(".page-content").getBoundingClientRect();
+            modal.style.left = area.left + "px";
+            modal.style.right = (document.documentElement.clientWidth - area.right) + "px";
+            modal.style.maxWidth = (area.width - 32) + "px";
+
+            // Keep the corner message on top of the popup
+            modal.append(document.getElementById("toast"));
+            modal.showModal();
+
+            // Closing the popup (Esc) goes back to the tab, same as Cancel
+            modal.addEventListener("close", function () {
+                window.location.href = "campaigns.php?tab=<?= e($tab) ?>";
+            });
+        })();
+    </script>
+    <?php endif; ?>
 
     <?php if ($toast): ?>
     <script>

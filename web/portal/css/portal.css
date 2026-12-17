@@ -301,6 +301,140 @@ main.container {
     font-weight: 600;
 }
 
+/* Promo banner in the shop's accent color. Only shows while a promo is running */
+.promo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--color-accent-soft);
+    color: var(--banner-words);
+}
+
+.promo-banner i {
+    font-size: 26px;
+    line-height: 1;
+}
+
+/* Long promo names wrap instead of pushing the button away */
+.banner-info {
+    flex: 1 1 180px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.promo-banner h2 {
+    color: var(--banner-words);
+    font-size: 18px;
+}
+
+.promo-banner p {
+    margin: 2px 0 0;
+    color: var(--banner-words);
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+/* The button flips the banner's colors, so it stands out */
+.banner-button {
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: var(--banner-words);
+    color: var(--color-accent-soft);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.banner-button:hover {
+    text-decoration: underline;
+}
+
+/* Featured products box */
+.featured-box {
+    margin-bottom: 16px;
+    padding: 20px 24px 8px;
+    border: 1px solid var(--portal-line);
+    border-radius: 12px;
+    background: var(--portal-box);
+}
+
+.home-page .featured-box h2 {
+    font-size: 20px;
+}
+
+.featured-box .featured-intro {
+    margin: 4px 0 8px;
+    color: var(--portal-soft-text);
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.featured-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* One product per row: picture, name and note, then the button on the right */
+.featured-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 14px 0;
+}
+
+/* Thin line between products */
+.featured-list li + li {
+    border-top: 1px solid var(--portal-line);
+}
+
+.featured-list img {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    background: var(--color-bg);
+    object-fit: cover;
+}
+
+/* Takes up the space in the middle, so the button stays on the right */
+.featured-info {
+    flex: 1 1 160px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.featured-info h3 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.4;
+}
+
+.featured-info h3 a {
+    color: var(--color-text);
+}
+
+.featured-info p {
+    margin: 2px 0 0;
+    color: var(--portal-soft-text);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.featured-list .featured-button {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
 /* ==========================================================
    Points history page
    ========================================================== */
@@ -1043,6 +1177,141 @@ main.container {
 .rules-empty p {
     margin: 0;
     color: var(--portal-soft-text);
+    font-size: 15px;
+}
+
+/* ==========================================================
+   Promos page
+   ========================================================== */
+
+/* Same width as the other portal pages */
+.promos-page {
+    max-width: 820px;
+}
+
+.promos-page h1 {
+    margin-bottom: 24px;
+    font-size: 32px;
+}
+
+/* One rounded box for each promo */
+.promo-card {
+    margin-bottom: 16px;
+    padding: 24px;
+    border: 1px solid var(--portal-line);
+    border-radius: 12px;
+    background: var(--portal-box);
+}
+
+.promo-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+/* Promo details on the left, bonus points on the right */
+.promo-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Long names wrap instead of pushing the bonus box away */
+.promo-top > div {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.promo-card .promo-dates {
+    margin: 4px 0 0;
+    color: var(--portal-soft-text);
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.promo-card .promo-hashtag {
+    margin: 8px 0 0;
+    color: var(--portal-accent);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* The bonus box uses the shop's button color */
+.promo-card .promo-bonus {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--color-button);
+    color: var(--color-button-text);
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+/* Big number on its own line */
+.promo-bonus strong {
+    display: block;
+    color: var(--color-button-text);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+/* Graphics sit side by side, and wrap when there's no room */
+.promo-graphics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* Every graphic gets the same square space, and nothing is cut off */
+.promo-graphics img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border: 1px solid var(--portal-line);
+    border-radius: 8px;
+    background: var(--color-bg);
+    object-fit: contain;
+}
+
+/* Lets the download icon sit on top of the graphic */
+.promo-graphic {
+    position: relative;
+}
+
+/* Download icon in the top right corner. Dark circle, so it shows up on any picture */
+.promo-download {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+}
+
+.promo-download:hover {
+    background: #000000;
+}
+
+.promo-card .button-link {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 24px;
     font-size: 15px;
 }
 
