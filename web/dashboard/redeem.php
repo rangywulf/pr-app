@@ -133,7 +133,7 @@
             </form>
         </dialog>
 
-        <!-- Confirm popup for Approve and Refund (text filled in by redeem.js) -->
+        <!-- Confirm popup for Refund (text filled in by redeem.js) -->
         <dialog id="confirm-modal" class="modal">
             <h2 id="confirm-title"></h2>
             <p id="confirm-text"></p>
@@ -141,6 +141,23 @@
                 <button type="button" id="confirm-cancel" class="button-link button-secondary">Cancel</button>
                 <button type="button" id="confirm-ok" class="button-link"></button>
             </div>
+        </dialog>
+
+        <!-- Approve request popup. The note telling the rep how to claim the reward is optional (title and text filled in by redeem.js) -->
+        <dialog id="approve-modal" class="modal">
+            <form id="approve-form">
+                <h2 id="approve-title"></h2>
+                <p id="approve-text"></p>
+                <div class="form-field">
+                    <label for="claim-note">How to claim it (optional)</label>
+                    <input type="text" id="claim-note" maxlength="255">
+                    <p class="panel-stat-label">If you leave this blank, the rep sees "Contact the shop to claim your reward."</p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="approve-cancel" class="button-link button-secondary">Cancel</button>
+                    <button type="submit" class="button-link">Approve</button>
+                </div>
+            </form>
         </dialog>
         
         <!-- Reject request popup. The owner has to write a reason (title and note filled in by redeem.js) -->

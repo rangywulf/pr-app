@@ -135,6 +135,8 @@
                         <li>Click the <strong>Request</strong> button next to it.</li>
                         <li>Look for the message "Reward requested! It's waiting for approval."</li>
                         <li>Check the box called <strong>Your requests</strong> later. It says <strong>Approved</strong> when the shop says yes.</li>
+                        <li>Once it's approved, read the message under the reward's name and date. It tells you how to claim your reward.</li>
+                        <li>Do what the message says within 90 days. After that, the request leaves the list.</li>
                     </ol>
                     <p class="faq-note">No <strong>Request</strong> button? You don't have enough points yet. "35 more to go" means you need 35 more points.</p>
                 </div>

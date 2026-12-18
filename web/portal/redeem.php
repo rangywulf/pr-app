@@ -23,9 +23,11 @@
     $stmt->execute();
     $rewards = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-    // This rep's own requests, newest first: everything waiting, plus what was reviewed in the last 30 days
+    // This rep's own requests, newest first: everything waiting, approved ones for 90 days
+    // (so there's time to claim them), and the rest for 30 days after they were reviewed
     $stmt = $db->prepare("SELECT redemption_requests.id, redemption_requests.points,
             redemption_requests.status, redemption_requests.rejection_reason,
+            redemption_requests.claim_note,
             UNIX_TIMESTAMP(redemption_requests.requested_at) AS requested_time,
             rewards.name AS reward_name
         FROM redemption_requests
@@ -33,6 +35,8 @@
         WHERE redemption_requests.rep_id = ?
             AND redemption_requests.source = 'request'
             AND (redemption_requests.status = 'pending'
+                OR (redemption_requests.status = 'approved'
+                    AND redemption_requests.reviewed_at >= NOW() - INTERVAL 90 DAY)
                 OR redemption_requests.reviewed_at >= NOW() - INTERVAL 30 DAY)
         ORDER BY redemption_requests.id DESC");
 
@@ -152,11 +156,20 @@
                     $status = $request["status"];
                     $rewardName = $request["reward_name"] ?? "Reward";
                     $reason = trim($request["rejection_reason"] ?? "");
+
+                    // How to claim an approved reward. If the owner left it blank, send the rep to the shop
+                    $claimNote = trim($request["claim_note"] ?? "");
+                    if ($claimNote === "") {
+                        $claimNote = "Contact the shop to claim your reward.";
+                    }
                 ?>
                 <div class="redeem-row">
                     <div class="redeem-info">
                         <h3><?php echo htmlspecialchars($rewardName); ?></h3>
                         <p><?php echo requestDate($request["requested_time"], $rep["timezone"]); ?> &middot; <?php echo pointsText((int) $request["points"]); ?></p>
+                        <?php if ($status === "approved") { ?>
+                            <p class="redeem-reason"><?php echo htmlspecialchars($claimNote); ?></p>
+                        <?php } ?>
                         <?php if ($status === "rejected" && $reason !== "") { ?>
                             <p class="redeem-reason">Reason: <?php echo htmlspecialchars($reason); ?></p>
                         <?php } ?>

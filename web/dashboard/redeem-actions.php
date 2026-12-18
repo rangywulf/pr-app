@@ -31,6 +31,16 @@
         $db->begin_transaction();
 
         if ($action === "approve") {
+            // The note on how to claim the reward is optional. Anything that isn't plain text (like an array) becomes blank
+            $claimNote = is_string($input["claimNote"] ?? null) ? trim($input["claimNote"]) : "";
+            if (mb_strlen($claimNote) > 255) {
+                throw new Exception("The note can be up to 255 characters");
+            }
+            // A blank note is saved as NULL
+            if ($claimNote === "") {
+                $claimNote = null;
+            }
+
             // Load the request and its reward name, but only if it's pending AND belongs to this shop
             $redemptionId = (int) ($input["redemptionId"] ?? 0);
             $stmt = $db->prepare("SELECT redemption_requests.rep_id, redemption_requests.points,
@@ -59,10 +69,10 @@
             $stmt->execute();
             $transactionId = $db->insert_id;
 
-            // Mark the request approved and link it to the points row it created
+            // Mark the request approved, save the claim note, and link it to the points row it created
             $stmt = $db->prepare("UPDATE redemption_requests
-                SET status = 'approved', reviewed_at = NOW(), point_transaction_id = ? WHERE id = ?");
-            $stmt->bind_param('ii', $transactionId, $redemptionId);
+                SET status = 'approved', reviewed_at = NOW(), point_transaction_id = ?, claim_note = ? WHERE id = ?");
+            $stmt->bind_param('isi', $transactionId, $claimNote, $redemptionId);
             $stmt->execute();
             } elseif ($action === "reject") {
                 $redemptionId = (int) ($input["redemptionId"] ?? 0);

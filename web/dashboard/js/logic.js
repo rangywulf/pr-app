@@ -164,8 +164,8 @@ function redeemPoints(repId, points, reason) {
     return true; 
 }
 
-// Approves a pending redemption and takes the rep's points; returns true if the server saved it
-async function approveRedemption(redemptionId) {
+// Approves a pending redemption, takes the rep's points, and saves the note on how to claim it (the note can be blank); returns true if the server saved it
+async function approveRedemption(redemptionId, claimNote) {
     const redemption = getRedemptionRequests().find(redemption => redemption.id === redemptionId);
     if (redemption === undefined || redemption.status !== "pending") {
         return false;
@@ -173,7 +173,7 @@ async function approveRedemption(redemptionId) {
     if (calculateBalance(redemption.repId) < redemption.points) {
         return false;
     }
-    const reply = await sendRedeemAction({ action: "approve", redemptionId: redemptionId });
+    const reply = await sendRedeemAction({ action: "approve", redemptionId: redemptionId, claimNote: claimNote });
     if (reply.ok === false) {
         return false;
     }

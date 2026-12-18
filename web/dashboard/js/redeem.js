@@ -224,18 +224,57 @@ function setUpCardButtons() {
         const reward = getRewardLabel(redemption);
 
         if (event.target.classList.contains("approve-button")) {
-            openConfirm(`Approve ${reward} for ${repName}?`, `${redemption.points} pts will come out of their balance`, "Approve", async function () {
-                if (await approveRedemption(redemptionId)) {
-                    showToast("Redemption approved");
-                } else if (calculateBalance(redemption.repId) < redemption.points) {
-                    showToast(`${repName} doesn't have enough points`);
-                } else {
-                    showToast("Couldn't approve that request. Refresh the page");
-                }
-            });
+            openApprove(redemption, `Approve ${reward} for ${repName}?`, `${redemption.points} pts will come out of their balance`);
         }
         else if (event.target.classList.contains("reject-button")) {
             openReject(redemptionId, `Reject ${reward} for ${repName}?`, `No points will be taken. ${repName} will see the reason.`);
+        }
+    });
+}
+
+// The request the Approve popup is open for
+let requestToApprove = null;
+
+// Opens the Approve popup with its words, and remembers which request it's for
+function openApprove(redemption, title, text) {
+    requestToApprove = redemption;
+    document.getElementById("approve-title").textContent = title;
+    document.getElementById("approve-text").textContent = text;
+    document.getElementById("approve-modal").showModal();
+}
+
+// Approve popup: Cancel closes it, Approve sends the request with the claim note
+function setUpApproveModal() {
+    const modal = document.getElementById("approve-modal");
+    const form = document.getElementById("approve-form");
+    const noteInput = document.getElementById("claim-note");
+
+    document.getElementById("approve-cancel").addEventListener("click", function () {
+        modal.close();
+    });
+
+    // Clear the note every time the popup closes
+    modal.addEventListener("close", function () {
+        form.reset();
+    });
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const redemption = requestToApprove;
+        const repName = getRepById(redemption.repId).name;
+
+        // The note is optional, so a blank one is fine
+        const claimNote = noteInput.value.trim();
+
+        const saved = await approveRedemption(redemption.id, claimNote);
+        modal.close();
+        refreshPage();
+        if (saved) {
+            showToast("Redemption approved");
+        } else if (calculateBalance(redemption.repId) < redemption.points) {
+            showToast(`${repName} doesn't have enough points`);
+        } else {
+            showToast("Couldn't approve that request. Refresh the page");
         }
     });
 }
@@ -394,6 +433,7 @@ fillRepOptions();
 fillRewardOptions();
 setUpConfirmModal();
 setUpCardButtons();
+setUpApproveModal();
 setUpRejectModal();
 setUpRefundButtons();
 setUpCustomFields();
