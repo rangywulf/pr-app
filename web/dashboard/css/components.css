@@ -1051,6 +1051,57 @@ a.tab {
     margin-bottom: var(--space-sm);
 }
 
+/* ==================== ACCOUNT SETTINGS ==================== */
+
+/* Space between the boxes */
+.account-panel {
+    margin-bottom: var(--space-sm);
+}
+
+/* Less empty space above each box's title */
+.account-panel h2 {
+    margin-top: 0;
+}
+
+/* Softer, smaller text */
+.account-hint {
+    margin: 0 0 var(--space-sm);
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* New email and password side by side. They stack when there's no room */
+.account-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0 var(--space-sm);
+}
+
+/* Message after something is saved */
+.account-done {
+    margin: 0 0 var(--space-sm);
+    padding: 14px 20px;
+    border-radius: 10px;
+    background: var(--color-accent-soft);
+    color: var(--color-primary);
+    font-weight: var(--weight-semibold);
+}
+
+/* Shows while a new email is waiting to be confirmed */
+.account-waiting {
+    margin-bottom: var(--space-sm);
+    padding: 14px 16px;
+    border: 1px solid var(--color-chart-1);
+    border-radius: 8px;
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
+}
+
+.account-waiting .account-hint {
+    margin: 4px 0 0;
+}
+
 /* ==================== PHONES ==================== */
 @media screen and (max-width: 768px) {
 

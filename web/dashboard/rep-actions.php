@@ -121,8 +121,13 @@
                 throw new Exception("Rep not found");
             }
 
-            $stmt = $db->prepare("UPDATE reps SET status = ? WHERE id = ? AND shop_id = ?");
-            $stmt->bind_param('sii', $status, $repId, $shopId);
+            // Remember that the owner paused them, so the rep can't resume on their own.
+            // Any other status clears who paused them, and when
+            $pausedBy = $status === "paused" ? "owner" : null;
+            $stmt = $db->prepare("UPDATE reps
+                SET status = ?, paused_by = ?, paused_at = IF(? = 'paused', NOW(), NULL)
+                WHERE id = ? AND shop_id = ?");
+            $stmt->bind_param('sssii', $status, $pausedBy, $status, $repId, $shopId);
             $stmt->execute();
         
         } elseif ($action === "bonus") {

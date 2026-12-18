@@ -19,7 +19,8 @@
     // Which shop they clicked. It has to be a whole number, 1 or higher
     $newRepId = filter_var($_POST["rep_id"] ?? "", FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
 
-    if ($newRepId !== false) {
+    // Only switch if the form has the right token and a real number
+    if (tokenIsRight() && $newRepId !== false) {
         // Look for that shop, but only in this person's own shops
         $stmt = $db->prepare("SELECT id FROM reps
             WHERE id = ? AND user_id = ? AND status IN ('active', 'paused')");

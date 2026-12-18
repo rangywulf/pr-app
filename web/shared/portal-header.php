@@ -107,7 +107,8 @@
 
                     <!-- One button for each shop -->
                     <form class="menu-list" action="switch-shop.php" method="post">
-                        <p class="menu-title">Your shops</p>
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
+                        <p class="menu-title">Shops you rep for</p>
                         <?php foreach ($repShops as $menuShop) { ?>
                             <?php $isCurrentShop = (int) $menuShop["rep_id"] === (int) $repId; ?>
                             <button type="submit" name="rep_id" value="<?php echo (int) $menuShop["rep_id"]; ?>"<?php if ($isCurrentShop) { echo ' aria-current="true"'; } ?>>
@@ -153,6 +154,7 @@
                     <!-- Takes its place after clicking Switch shops: the list of shops -->
                     <?php if ($canSwitchShops) { ?>
                         <form id="shop-choices" action="switch-shop.php" method="post" hidden>
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
                             <button type="button" id="close-shop-list" class="menu-back" aria-label="Go back to the menu">
                                 <i class="bi bi-arrow-left" aria-hidden="true"></i> Switch shops
                             </button>

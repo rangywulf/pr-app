@@ -12,10 +12,11 @@
    Sections:
      1. Page grid
      2. Top bar
-     3. Sidebar
-     4. Main content
-     5. Footer
-     6. Phones and tablets
+     3. Owner's menu
+     4. Sidebar
+     5. Main content
+     6. Footer
+     7. Phones and tablets
    ========================================================== */
 
 /* ==========================================================
@@ -100,7 +101,108 @@ body {
 }
 
 /* ==========================================================
-   3. Sidebar
+   3. Owner's menu
+   ========================================================== */
+
+/* Sits on the right side of the top bar */
+.owner-menu {
+    position: relative;
+    margin-left: auto;
+}
+
+/* The part you click: shop circle, shop name, and arrow */
+.owner-menu summary {
+    margin-right: -10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--color-surface);
+    font-weight: var(--weight-semibold);
+    list-style: none;
+    cursor: pointer;
+}
+
+/* Hide the browser's own small triangle */
+.owner-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.owner-menu summary:hover,
+.owner-menu[open] summary {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Small arrow that flips when the menu is open */
+.owner-menu summary .bi-chevron-down {
+    font-size: 13px;
+    line-height: 1;
+}
+
+.owner-menu[open] summary .bi-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* The menu that drops down, on top of the page */
+.owner-menu-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: -10px;
+    box-sizing: border-box;
+    width: 270px;
+    max-width: calc(100vw - 32px);
+    padding: 8px;
+    border: 1px solid var(--color-sand-dark);
+    border-radius: 12px;
+    background: var(--color-surface);
+    box-shadow: 0 4px 12px rgba(18, 64, 73, 0.2);
+}
+
+/* The owner's name and email at the top */
+.owner-menu-person {
+    margin-bottom: 8px;
+    padding: 8px 12px 14px;
+    border-bottom: 1px solid var(--color-sidebar);
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
+}
+
+.owner-menu-person strong,
+.owner-menu-person span {
+    display: block;
+    line-height: 1.4;
+}
+
+.owner-menu-person span {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+/* Every link in the menu looks the same */
+.owner-menu-list a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.owner-menu-list a:hover {
+    background: var(--color-bg);
+}
+
+.owner-menu-list a i {
+    font-size: 17px;
+    line-height: 1;
+}
+
+/* Space above Log out, so it isn't clicked by mistake */
+.owner-menu-list .owner-menu-logout {
+    margin-top: 8px;
+}
+
+/* ==========================================================
+   4. Sidebar
    ========================================================== */
 
 /* Sidebar with the page links stacked */
@@ -129,7 +231,7 @@ body {
 }
 
 /* ==========================================================
-   4. Main content
+   5. Main content
    ========================================================== */
 
 /* Page content area */
@@ -141,21 +243,22 @@ body {
 }
 
 /* ==========================================================
-   5. Footer
+   6. Footer
    ========================================================== */
-/* Footer sits under the page content, beside the sidebar */   
+
+/* Footer sits under the sidebar, beside the page content */
 .site-footer {
     grid-area: footer;
     padding: var(--space-sm) var(--space-lg);
     border-right: 1px solid var(--color-sand-dark);
-    color: var(--color-test-muted);
+    color: var(--color-text-muted);
     background: var(--color-bg);
     font-size: var(--text-small);
     text-align: center;
 }
 
 /* ==========================================================
-   6. Phones and tablets
+   7. Phones and tablets
    ========================================================== */
 @media screen and (max-width: 768px) {
     /* One column: top bar, sidebar, then page content */

@@ -25,6 +25,15 @@
             $errors["form"] = "Your form expired. Try submitting it again.";
         }
 
+        // Paused reps can't submit posts. Ask the database, in case they paused after opening the form
+        $stmt = $db->prepare("SELECT status FROM reps WHERE id = ?");
+        $stmt->bind_param("i", $repId);
+        $stmt->execute();
+        $repStatus = $stmt->get_result()->fetch_assoc()["status"] ?? "";
+        if ($repStatus !== "active") {
+            $errors["form"] = "Unable to submit, you have paused working for this shop.";
+        }
+
         // Check the link
         if ($form["url"] === "") {
             $errors["url"] = "Paste the link to your post.";

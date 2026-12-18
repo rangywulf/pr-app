@@ -21,6 +21,29 @@ function setUpMenuButton() {
     });
 }
 
+// Closes the owner's menu when you click outside of it or press Esc
+function setUpOwnerMenu() {
+    const menu = document.getElementById("owner-menu");
+
+    // Stop here if the page doesn't have the menu
+    if (!menu) {
+        return;
+    }
+
+    document.addEventListener("click", function (event) {
+        if (!menu.contains(event.target)) {
+            menu.open = false;
+        }
+    });
+
+    // Esc also goes back to the button that opened the menu
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && menu.open) {
+            menu.open = false;
+            menu.querySelector("summary").focus();
+        }
+    });
+}
 
 // Makes text safe to put inside innerHTML: < > & " ' show as plain characters instead of running as code
 function escapeHtml(value) {
@@ -39,3 +62,4 @@ function safeUrl(url) {
 }
 
 setUpMenuButton();
+setUpOwnerMenu();

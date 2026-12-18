@@ -50,6 +50,33 @@
             $this->DisplayFooter();
         }
 
+        // The logged-in owner's name and email, and their shop's name, for the top bar
+        public function OwnerInfo() {
+            // These come from db.php and current-shop.php, which the page already loaded
+            global $db, $ownerId, $shopId;
+            if (!isset($db, $ownerId, $shopId)) {
+                return null;
+            }
+
+            $stmt = $db->prepare("SELECT users.name, users.email, shops.shop_name
+                FROM shops JOIN users ON users.id = shops.owner_user_id
+                WHERE shops.id = ? AND users.id = ?");
+            $stmt->bind_param('ii', $shopId, $ownerId);
+            $stmt->execute();
+            return $stmt->get_result()->fetch_assoc();
+        }
+
+        // First letters of the shop's first two words, like HG
+        public function ShopInitials($shopName) {
+            $initials = "";
+            foreach (array_slice(explode(" ", trim($shopName)), 0, 2) as $word) {
+                if (preg_match('/^./u', $word, $letter)) {
+                    $initials .= strtoupper($letter[0]);
+                }
+            }
+            return $initials;
+        }
+
         public function DisplayHeader() {
             ?> 
             <!DOCTYPE html>
@@ -98,8 +125,27 @@
                     <button type="button" class="menu-button" id="menu-button" aria-label="Open menu" aria-controls="main-nav"
                         aria-expanded="false">&#9776;</button>
                     <img src="images/Shiver_Main_Logo_White.png" alt="Shiver" class="logo" />
-                    <div class="shop-account"><span class="shop-avatar" aria-hidden="true">HG</span><span class="shop-name">Hippie
-                            Goth Stickers</span></div>
+                    <?php $owner = $this->OwnerInfo(); ?>
+                    <?php if ($owner !== null): ?>
+                        <!-- The shop's name opens the owner's menu -->
+                        <details class="owner-menu" id="owner-menu">
+                            <summary class="shop-account">
+                                <span class="shop-avatar" aria-hidden="true"><?php echo htmlspecialchars($this->ShopInitials($owner["shop_name"])); ?></span>
+                                <span class="shop-name"><?php echo htmlspecialchars($owner["shop_name"]); ?></span>
+                                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                            </summary>
+
+                            <div class="owner-menu-list">
+                                <div class="owner-menu-person">
+                                    <strong><?php echo htmlspecialchars($owner["name"]); ?></strong>
+                                    <span><?php echo htmlspecialchars($owner["email"]); ?></span>
+                                </div>
+                                <a href="account.php"><i class="bi bi-person" aria-hidden="true"></i> Account settings</a>
+                                <a href="change-password.php"><i class="bi bi-lock" aria-hidden="true"></i> Change password</a>
+                                <a href="../portal/logout.php" class="owner-menu-logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out</a>
+                            </div>
+                        </details>
+                    <?php endif; ?>
                 </header>
             <?php
         }

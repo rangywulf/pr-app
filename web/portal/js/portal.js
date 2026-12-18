@@ -70,3 +70,27 @@ if (shopChoices) {
         }
     });
 }
+
+// Find the popup that asks before pausing a shop
+const pauseModal = document.querySelector("#pause-modal");
+
+// The popup is only on the Account settings page
+if (pauseModal) {
+    const pauseTitle = document.querySelector("#pause-title");
+    const pauseRepId = document.querySelector("#pause-rep-id");
+    const cancelPause = document.querySelector("#cancel-pause");
+
+    // Each Pause button puts its own shop in the popup, then opens it
+    document.querySelectorAll(".pause-button").forEach(function (button) {
+        button.addEventListener("click", function () {
+            pauseTitle.textContent = "Pause " + button.dataset.shopName + "?";
+            pauseRepId.value = button.dataset.repId;
+            pauseModal.showModal();
+        });
+    });
+
+    // Cancel closes the popup without changing anything
+    cancelPause.addEventListener("click", function () {
+        pauseModal.close();
+    });
+}

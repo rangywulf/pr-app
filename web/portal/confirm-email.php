@@ -1,4 +1,7 @@
 <?php
+    // Open this visitor's session, so the buttons know where to send them
+    session_start();
+
     // Show errors while building. Change the first 1 to 0 before turning in
     ini_set('display_errors', 1);
     ini_set('log_errors', 1);
@@ -16,6 +19,10 @@
     $error = "";
     $saved = false;
     $change = null;
+
+    // Shop owners go back to the dashboard, and reps go back to the portal.
+    // Anyone who isn't logged in gets sent to Login from there
+    $accountLink = isset($_SESSION["owner_shop_id"]) ? "../dashboard/account.php" : "account.php";
 
     // The secret code comes from the link first, then from the hidden box in the form
     $token = $_POST["token"] ?? $_GET["token"] ?? "";
@@ -101,7 +108,7 @@
                     <p class="eyebrow">You're all set</p>
                     <h1>Your email is changed!</h1>
                     <p>From now on, log in with <?php echo htmlspecialchars($change["new_email"]); ?>.</p>
-                    <a class="button-link" href="account.php">Go to my account</a>
+                    <a class="button-link" href="<?php echo $accountLink; ?>">Go to my account</a>
 
                 <?php } elseif (!$change) { ?>
 
@@ -109,7 +116,7 @@
                     <p class="eyebrow">Your account</p>
                     <h1>That link doesn't work</h1>
                     <p>It may have expired or already been used. You can send a new one from Account settings.</p>
-                    <a class="button-link" href="account.php">Go to Account settings</a>
+                    <a class="button-link" href="<?php echo $accountLink; ?>">Go to Account settings</a>
 
                 <?php } else { ?>
 

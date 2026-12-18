@@ -52,14 +52,15 @@
 
         // Only check the database if both boxes are filled in correctly
         if (count($errors) === 0) {
-            // Find this person, the shop they own (if any), and their active rep spot (if any)
+            // Find this person, the shop they own (if any), and their rep spot (if any).
+            // Active shops come first, so a paused shop only opens when it's all they have
             $stmt = $db->prepare("SELECT users.id, users.password_hash,
                 (SELECT shops.id FROM shops
                     WHERE shops.owner_user_id = users.id
                     ORDER BY shops.id LIMIT 1) AS owner_shop_id,
                 (SELECT reps.id FROM reps
-                    WHERE reps.user_id = users.id AND reps.status = 'active'
-                    ORDER BY reps.id LIMIT 1) AS rep_id
+                    WHERE reps.user_id = users.id AND reps.status IN ('active', 'paused')
+                    ORDER BY reps.status = 'active' DESC, reps.id LIMIT 1) AS rep_id
                 FROM users
                 WHERE users.email = ?");
             $stmt->bind_param('s', $email);
@@ -70,7 +71,7 @@
             $savedHash = $user["password_hash"] ?? "";
             $passwordIsRight = password_verify($password, $savedHash);
 
-            // They also have to own a shop or be an active rep
+            // They also have to own a shop or be a rep, active or paused
             $isOwner = isset($user["owner_shop_id"]);
             $isRep = isset($user["rep_id"]);
             $canLogIn = $passwordIsRight && ($isOwner || $isRep);

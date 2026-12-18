@@ -1600,6 +1600,64 @@ main.container {
     margin-top: 4px;
 }
 
+/* One shop per row: its name on the left, the button on the right */
+.pause-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--portal-line);
+}
+
+/* The box already has space at the bottom */
+.pause-row:last-child {
+    padding-bottom: 0;
+}
+
+/* Long names wrap instead of pushing the button away */
+.pause-info {
+    flex: 1 1 180px;
+    min-width: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.pause-info .field-hint {
+    margin-top: 2px;
+}
+
+.pause-row form {
+    margin: 0;
+}
+
+/* Pause and Resume are the same width, so they line up */
+.pause-button {
+    box-sizing: border-box;
+    width: 120px;
+    padding: 9px 0;
+    font-size: 14px;
+}
+
+/* The popup's title, and the list of what pausing does */
+.account-page .delete-modal h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.account-page .delete-modal p {
+    margin: 0 0 8px;
+}
+
+.delete-modal ul {
+    margin: 0 0 24px;
+    padding-left: 20px;
+    color: var(--portal-soft-text);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
 /* ==========================================================
    Phones
    ========================================================== */

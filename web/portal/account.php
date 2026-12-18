@@ -23,10 +23,15 @@
         }
     }
 
-    // Which Save button was clicked: name or email
+    // Which button was clicked: name, email, pause, or resume.
+    // Nothing happens unless the form has the right token
     $action = "";
     if ($_SERVER["REQUEST_METHOD"] === "POST") {
-        $action = cleanBox($_POST["action"] ?? "");
+        if (tokenIsRight()) {
+            $action = cleanBox($_POST["action"] ?? "");
+        } else {
+            $errors["form"] = "Your form expired. Try again.";
+        }
     }
 
     // Save a new name
@@ -119,11 +124,70 @@
         }
     }
 
+    // Pause or resume a shop
+    if ($action === "pause" || $action === "resume") {
+        $pickedRepId = filter_var($_POST["rep_id"] ?? "", FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
+
+        if ($pickedRepId !== false) {
+            if ($action === "pause") {
+                // Only their own shop, and only if it's active
+                $stmt = $db->prepare("UPDATE reps
+                    SET status = 'paused', paused_by = 'rep', paused_at = NOW()
+                    WHERE id = ? AND user_id = ? AND status = 'active'");
+            } else {
+                // Only their own shop, and only if they're the one who paused it
+                $stmt = $db->prepare("UPDATE reps
+                    SET status = 'active', paused_by = NULL, paused_at = NULL
+                    WHERE id = ? AND user_id = ? AND status = 'paused' AND paused_by = 'rep'");
+            }
+            $stmt->bind_param("ii", $pickedRepId, $userId);
+            $stmt->execute();
+
+            // Only say it worked if something really changed
+            if ($stmt->affected_rows === 1) {
+                // Find the shop's name for the message
+                foreach ($repShops as $repShop) {
+                    if ((int) $repShop["rep_id"] === $pickedRepId) {
+                        $_SESSION["account_done"] = $action === "pause"
+                            ? "You paused ".$repShop["shop_name"]."."
+                            : "You're active at ".$repShop["shop_name"]." again.";
+                    }
+                }
+            }
+        }
+
+        header("Location: account.php");
+        exit;
+    }
+
+    // Every shop this person reps for, and who paused it
+    $pauseShops = [];
+    $timezone = new DateTimeZone($rep["timezone"] ?: "America/Denver");
+    $stmt = $db->prepare("SELECT reps.id AS rep_id, reps.status, reps.paused_by,
+            UNIX_TIMESTAMP(reps.paused_at) AS paused_time, shops.shop_name
+        FROM reps
+        JOIN shops ON shops.id = reps.shop_id
+        WHERE reps.user_id = ? AND reps.status IN ('active', 'paused')
+        ORDER BY shops.shop_name");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    foreach ($stmt->get_result() as $row) {
+        // Show the date in the shop's time zone, like Dec 17, 2026
+        $row["paused_date"] = "";
+        if ($row["paused_time"] !== null) {
+            $row["paused_date"] = (new DateTime("@".(int) $row["paused_time"]))->setTimezone($timezone)->format("M j, Y");
+        }
+        $pauseShops[] = $row;
+    }
+
     // Is a new email still waiting to be confirmed?
     $stmt = $db->prepare("SELECT new_email FROM email_changes WHERE user_id = ? AND expires_at > NOW()");
     $stmt->bind_param("i", $userId);
     $stmt->execute();
     $waitingEmail = $stmt->get_result()->fetch_assoc()["new_email"] ?? "";
+
+    // The same hidden token goes in every form on this page
+    $tokenBox = '<input type="hidden" name="csrf_token" value="'.htmlspecialchars($_SESSION["csrf_token"]).'">';
 
     $pageTitle = "Account settings";
     require __DIR__."/../shared/portal-header.php";
@@ -136,8 +200,11 @@
             <p class="submit-done" role="status"><?php echo htmlspecialchars($doneMessage); ?></p>
         <?php } ?>
 
+        <?php showBoxError($errors, "form"); ?>
+
         <!-- Name -->
         <form class="submit-box" action="account.php" method="post">
+            <?php echo $tokenBox; ?>
             <input type="hidden" name="action" value="name">
             <h2>Your name</h2>
 
@@ -154,6 +221,7 @@
 
         <!-- Email -->
         <form class="submit-box" action="account.php" method="post">
+            <?php echo $tokenBox; ?>
             <input type="hidden" name="action" value="email">
             <div>
                 <h2>Your email</h2>
@@ -185,6 +253,66 @@
                 <button type="submit" class="button-link submit-button">Send link</button>
             </div>
         </form>
+
+        <!-- Shops -->
+        <section class="submit-box">
+            <div>
+                <h2>Shops you rep for</h2>
+                <p class="field-hint">Need a break? Pause a shop and come back when you're ready.</p>
+            </div>
+
+            <div class="pause-list">
+                <?php foreach ($pauseShops as $shop) { ?>
+                    <div class="pause-row">
+                        <div class="pause-info">
+                            <strong><?php echo htmlspecialchars($shop["shop_name"]); ?></strong>
+
+                            <?php if ($shop["status"] === "active") { ?>
+                                <p class="field-hint">Active</p>
+                            <?php } elseif ($shop["paused_by"] === "rep") { ?>
+                                <p class="field-hint">Paused by you on <?php echo htmlspecialchars($shop["paused_date"]); ?></p>
+                            <?php } else { ?>
+                                <p class="field-hint">Paused by the shop. Contact them if you have questions.</p>
+                            <?php } ?>
+                        </div>
+
+                        <?php if ($shop["status"] === "active") { ?>
+                            <!-- Opens the popup below -->
+                            <button type="button" class="cancel-button pause-button" data-rep-id="<?php echo (int) $shop["rep_id"]; ?>" data-shop-name="<?php echo htmlspecialchars($shop["shop_name"]); ?>">Pause</button>
+                        <?php } elseif ($shop["paused_by"] === "rep") { ?>
+                            <form action="account.php" method="post">
+                                <?php echo $tokenBox; ?>
+                                <input type="hidden" name="action" value="resume">
+                                <input type="hidden" name="rep_id" value="<?php echo (int) $shop["rep_id"]; ?>">
+                                <button type="submit" class="button-link request-button">Resume</button>
+                            </form>
+                        <?php } ?>
+                    </div>
+                <?php } ?>
+            </div>
+        </section>
+
+        <!-- Popup that asks before pausing. portal.js fills in the shop -->
+        <dialog class="delete-modal" id="pause-modal" aria-labelledby="pause-title">
+            <form action="account.php" method="post">
+                <?php echo $tokenBox; ?>
+                <input type="hidden" name="action" value="pause">
+                <input type="hidden" name="rep_id" id="pause-rep-id" value="">
+
+                <h2 id="pause-title">Pause this shop?</h2>
+                <p>While you're paused:</p>
+                <ul>
+                    <li>You can't submit posts or earn points</li>
+                    <li>You keep your points and can still redeem them</li>
+                    <li>Other shops you rep for don't change</li>
+                </ul>
+
+                <div class="delete-actions">
+                    <button type="button" class="button-link button-secondary" id="cancel-pause">Cancel</button>
+                    <button type="submit" class="button-link">Pause</button>
+                </div>
+            </form>
+        </dialog>
     </main>
 
 <?php require __DIR__."/../shared/portal-footer.php"; ?>
