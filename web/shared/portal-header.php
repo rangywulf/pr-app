@@ -33,7 +33,8 @@
         "redeem.php" => "Redeem",
         "history.php" => "Points History",
         "promos.php" => "Promos",
-        "rules.php" => "Rules"
+        "rules.php" => "Rules",
+        "help.php" => "FAQ"
     ];
     $currentFile = basename($_SERVER["SCRIPT_NAME"]);
 
