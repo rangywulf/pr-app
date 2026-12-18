@@ -121,6 +121,13 @@
                         <input type="text" id="custom-note" placeholder="Free sticker added to order">
                     </div>
                 </div>
+
+                <!-- The note telling the rep how to claim the reward (optional) -->
+                <div class="form-field">
+                    <label for="redeem-claim-note">How to claim it (optional)</label>
+                    <input type="text" id="redeem-claim-note" maxlength="255">
+                    <p class="panel-stat-label">If you leave this blank, the rep sees "Contact the shop to claim your reward."</p>
+                </div>
                 <div class="modal-actions">
                     <div class="form-messages">
                         <p class="panel-stat-label" id="redeem-available"></p>

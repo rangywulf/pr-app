@@ -413,8 +413,11 @@ function setUpRedeemForm() {
             points = getRewardById(rewardId).pointCost;
         }
 
+        // How to claim it is optional, so a blank one is fine
+        const claimNote = document.getElementById("redeem-claim-note").value.trim();
+
         // Stop if the rep can't afford it, and leave the popup open
-        if (!(await redeemManually(repId, rewardId, points, note))) {
+        if (!(await redeemManually(repId, rewardId, points, note, claimNote))) {
             document.getElementById("redeem-error").textContent = "Not enough points available";
             return;
         }

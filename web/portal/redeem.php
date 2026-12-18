@@ -23,17 +23,18 @@
     $stmt->execute();
     $rewards = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-    // This rep's own requests, newest first: everything waiting, approved ones for 90 days
-    // (so there's time to claim them), and the rest for 30 days after they were reviewed
+    // This rep's own requests, plus rewards the shop owner redeemed for them, newest first:
+    // everything waiting, approved ones for 90 days (so there's time to claim them),
+    // and the rest for 30 days after they were reviewed.
+    // Ones the owner redeemed have no requested date, so they use the date they were redeemed
     $stmt = $db->prepare("SELECT redemption_requests.id, redemption_requests.points,
             redemption_requests.status, redemption_requests.rejection_reason,
-            redemption_requests.claim_note,
-            UNIX_TIMESTAMP(redemption_requests.requested_at) AS requested_time,
+            redemption_requests.claim_note, redemption_requests.note,
+            UNIX_TIMESTAMP(COALESCE(redemption_requests.requested_at, redemption_requests.reviewed_at)) AS requested_time,
             rewards.name AS reward_name
         FROM redemption_requests
         LEFT JOIN rewards ON rewards.id = redemption_requests.reward_id
         WHERE redemption_requests.rep_id = ?
-            AND redemption_requests.source = 'request'
             AND (redemption_requests.status = 'pending'
                 OR (redemption_requests.status = 'approved'
                     AND redemption_requests.reviewed_at >= NOW() - INTERVAL 90 DAY)
@@ -140,7 +141,7 @@
             <?php } ?>
         </section>
 
-        <!-- What the rep already asked for -->
+        <!-- What the rep already asked for, plus what the shop owner redeemed for them -->
         <section class="redeem-box">
             <div class="box-top">
                 <h2>Your requests</h2>
@@ -154,7 +155,9 @@
             <?php foreach ($requests as $request) { ?>
                 <?php
                     $status = $request["status"];
-                    $rewardName = $request["reward_name"] ?? "Reward";
+
+                    // A Custom reward has no name in the rewards list, so use the description the owner typed
+                    $rewardName = $request["reward_name"] ?? $request["note"] ?? "Reward";
                     $reason = trim($request["rejection_reason"] ?? "");
 
                     // How to claim an approved reward. If the owner left it blank, send the rep to the shop

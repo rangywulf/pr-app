@@ -22,6 +22,19 @@
         return $rewardName;
     }
 
+    // Checks the note on how to claim a reward (used by Approve and Redeem points). It's optional, so a blank one becomes NULL
+    function readClaimNote($input) {
+        // Anything that isn't plain text (like an array) becomes blank
+        $claimNote = is_string($input["claimNote"] ?? null) ? trim($input["claimNote"]) : "";
+        if (mb_strlen($claimNote) > 255) {
+            throw new Exception("The note can be up to 255 characters");
+        }
+        if ($claimNote === "") {
+            return null;
+        }
+        return $claimNote;
+    }
+
     // Read what redeem.js sent, like {"action": "approve", "redemptionId": 3}
     $input = json_decode(file_get_contents("php://input"), true);
     $action = $input["action"] ?? "";
@@ -31,15 +44,7 @@
         $db->begin_transaction();
 
         if ($action === "approve") {
-            // The note on how to claim the reward is optional. Anything that isn't plain text (like an array) becomes blank
-            $claimNote = is_string($input["claimNote"] ?? null) ? trim($input["claimNote"]) : "";
-            if (mb_strlen($claimNote) > 255) {
-                throw new Exception("The note can be up to 255 characters");
-            }
-            // A blank note is saved as NULL
-            if ($claimNote === "") {
-                $claimNote = null;
-            }
+            $claimNote = readClaimNote($input);
 
             // Load the request and its reward name, but only if it's pending AND belongs to this shop
             $redemptionId = (int) ($input["redemptionId"] ?? 0);
@@ -128,6 +133,7 @@
             $repId = (int) ($input["repId"] ?? 0);
             $rewardId = $input["rewardId"] ?? null;
             $note = null;
+            $claimNote = readClaimNote($input);
 
             // The rep must belong to this shop and not be invited
             $stmt = $db->prepare("SELECT id FROM reps WHERE id = ? AND shop_id = ? AND status != 'invited'");
@@ -185,11 +191,11 @@
             $stmt->execute();
             $transactionId = $db->insert_id;
 
-            // Save the redemption as already approved (manual ones have no requested date)
+            // Save the redemption as already approved, with its claim note (manual ones have no requested date)
             $stmt = $db->prepare("INSERT INTO redemption_requests
-                (rep_id, reward_id, points, source, note, status, requested_at, reviewed_at, point_transaction_id)
-                VALUES (?, ?, ?, 'manual', ?, 'approved', NULL, NOW(), ?)");
-            $stmt->bind_param('iiisi', $repId, $rewardId, $points, $note, $transactionId);
+                (rep_id, reward_id, points, source, note, claim_note, status, requested_at, reviewed_at, point_transaction_id)
+                VALUES (?, ?, ?, 'manual', ?, ?, 'approved', NULL, NOW(), ?)");
+            $stmt->bind_param('iiissi', $repId, $rewardId, $points, $note, $claimNote, $transactionId);
             $stmt->execute();
 
             // Send the new redemption's id back, so the page can use the same id as the database

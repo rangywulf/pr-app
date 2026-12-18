@@ -211,12 +211,12 @@ async function reverseRedemption(redemptionId) {
     return true;
 }
 
-// Owner redeems a rep's points by hand, approved right away; returns true if the server saved it
-async function redeemManually(repId, rewardId, points, note) {
+// Owner redeems a rep's points by hand, approved right away, with a note on how to claim it (the note can be blank); returns true if the server saved it
+async function redeemManually(repId, rewardId, points, note, claimNote) {
     if (calculateAvailable(repId) < points) {
         return false;
     }
-    const reply = await sendRedeemAction({ action: "redeem", repId: repId, rewardId: rewardId, points: points, note: note });
+    const reply = await sendRedeemAction({ action: "redeem", repId: repId, rewardId: rewardId, points: points, note: note, claimNote: claimNote });
     if (reply.ok === false) {
         return false;
     }
