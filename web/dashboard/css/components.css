@@ -1103,6 +1103,211 @@ a.tab {
     margin: 4px 0 0;
 }
 
+/* ==================== FAQ AND TECH SUPPORT ==================== */
+
+/* ---------- Questions ---------- */
+
+/* Space between the groups of questions */
+.faq-group {
+    margin-bottom: var(--space-md);
+}
+
+/* Group titles, like "Posts and points" */
+.faq-group h2,
+.quick-fixes h2,
+.faq-contact h2 {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--text-card-title);
+}
+
+/* Each question: white box with a thin mint border */
+.faq-item {
+    margin-bottom: var(--space-xs);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-accent-soft);
+    border-radius: 10px;
+}
+
+/* The question: words on the left, arrow on the right */
+.faq-item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 14px var(--space-sm);
+    color: var(--color-primary);
+    font-weight: var(--weight-semibold);
+    list-style: none;
+    cursor: pointer;
+}
+
+/* Hides the browser's own triangle in Safari */
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Draws the arrow: two sides of a small square, turned to point down */
+.faq-item summary::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-right: 2px solid var(--color-primary);
+    border-bottom: 2px solid var(--color-primary);
+    transform: rotate(45deg);
+}
+
+/* The arrow points up when the question is open */
+.faq-item[open] summary::after {
+    transform: rotate(-135deg);
+}
+
+/* ---------- Answers ---------- */
+
+.faq-answer {
+    padding: 0 var(--space-sm) var(--space-sm);
+    line-height: 1.6;
+}
+
+.faq-answer p {
+    margin: 0 0 var(--space-xs);
+}
+
+/* Small titles inside an answer, like "Email" and "Password" */
+.faq-answer h3 {
+    margin: var(--space-sm) 0 var(--space-xs);
+    font-size: var(--text-body);
+}
+
+.faq-answer h3:first-child {
+    margin-top: 0;
+}
+
+/* Steps: turns off the plain numbers so we can draw our own */
+.faq-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+/* Leaves room on the left for the number */
+.faq-steps li {
+    position: relative;
+    margin-bottom: var(--space-xs);
+    padding-left: 32px;
+    counter-increment: step;
+}
+
+/* The number in a mint circle */
+.faq-steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-primary);
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+}
+
+/* Bullet lists, like the rep statuses */
+.faq-list {
+    margin: var(--space-xs) 0;
+    padding-left: 20px;
+}
+
+/* Extra tip under the steps: cream box */
+.faq-answer .faq-note {
+    margin: var(--space-sm) 0 0;
+    padding: 10px 14px;
+    background-color: var(--color-bg);
+    border-radius: 8px;
+}
+
+/* ---------- Still need help? ---------- */
+
+/* Mint box: words on the left, buttons on the right */
+.faq-contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background-color: var(--color-accent-soft);
+    border-radius: 10px;
+    color: var(--color-primary);
+}
+
+.faq-contact h2 {
+    margin-bottom: 4px;
+}
+
+.faq-contact p {
+    margin: 0;
+}
+
+/* The two buttons side by side */
+.faq-contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+/* ---------- Tech support: Try these first ---------- */
+
+.quick-fixes {
+    margin-bottom: var(--space-md);
+}
+
+/* Each fix: white box with the icon on the left */
+.quick-fix {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: var(--space-xs);
+    padding: 14px var(--space-sm);
+    background-color: var(--color-surface);
+    border-radius: 10px;
+    line-height: 1.5;
+}
+
+/* Mint circle around the icon */
+.quick-fix-icon {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-primary);
+    font-size: 20px;
+}
+
+.quick-fix h3 {
+    margin: 0;
+    font-size: var(--text-body);
+}
+
+.quick-fix p {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.quick-fix a {
+    color: var(--color-primary);
+}
+
 /* ==================== PHONES ==================== */
 @media screen and (max-width: 768px) {
 

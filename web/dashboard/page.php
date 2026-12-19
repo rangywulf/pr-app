@@ -176,7 +176,7 @@
                         <footer class="site-footer">
                             <p>© <?php echo date("Y"); ?> Shiver · v1.0</p>
                             <p>
-                                <a href="contact.php">Contact Us</a> · <a href="#">Help</a> · <a href="mailto:support@kelpkin.tech">support@kelpkin.tech</a> · <a href="#">Privacy</a> · <a href="#">Terms</a>
+                                <a href="../landing/contact.php">Contact Us</a> · <a href="help.php">FAQ</a> · <a href="../landing/privacy.php">Privacy</a> · <a href="../landing/terms.php">Terms</a>
                             </p>
                         </footer>    
                     </body>

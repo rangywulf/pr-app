@@ -35,7 +35,7 @@
     }
 
     // These pages check the token themselves, so they can show the message on the form
-    $checksItself = ["account.php", "change-password.php", "contact.php"];
+    $checksItself = ["account.php", "change-password.php", "support.php"];
 
     // When an upload is too big, PHP throws the whole form away, token included.
     // Nothing can be saved from an empty form, so the page gets to show its own message

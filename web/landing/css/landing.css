@@ -88,6 +88,107 @@ h1, h2, h3 {
     align-items: center;
 }
 
+/* ==================== ACCOUNT MENU ==================== */
+/* upper right on every page, when someone is logged in */
+.site-account {
+    position: relative;
+}
+
+/* the part you click: circle, name, and arrow in a sand box */
+.site-account summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background-color: var(--color-sidebar);
+    color: var(--color-primary);
+    font-weight: var(--weight-semibold);
+    list-style: none;
+    cursor: pointer;
+}
+
+/* hides the browser's own small triangle */
+.site-account summary::-webkit-details-marker {
+    display: none;
+}
+
+/* teal circle with the first letters of the name */
+.site-account-circle {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    font-size: var(--text-small);
+}
+
+/* long names are cut off with dots */
+.site-account-name {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* the arrow flips when the menu is open */
+.site-account[open] summary .bi-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* the menu drops down on top of the page, lined up on the right */
+.site-account-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 20;
+    box-sizing: border-box;
+    width: 260px;
+    padding: 8px;
+    border: 1px solid var(--color-sand-dark);
+    border-radius: 12px;
+    background-color: var(--color-surface);
+    box-shadow: 0 4px 16px rgba(18, 64, 73, 0.15);
+}
+
+/* their name and email, with a line under them */
+.site-account-person {
+    margin-bottom: 6px;
+    padding: 8px 12px 12px;
+    border-bottom: 1px solid var(--color-sidebar);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.site-account-person strong,
+.site-account-person span {
+    display: block;
+}
+
+.site-account-person span {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+}
+
+/* each link: icon, then words */
+.site-account-list a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.site-account-list a:hover {
+    background-color: var(--color-bg);
+}
+
 /* ==================== BUTTONS ==================== */
 /* Main button: deep teal box with white text */
 .button-link {

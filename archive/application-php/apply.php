@@ -1,6 +1,6 @@
 <?php
 // While building: show every error on the page instead of a blank screen 
-ini_set('display_errors', 1); // print errors in the browser
+ini_set('display_errors', 0); // print errors in the browser
 error_reporting(E_ALL); // report every kind of error, even small warnings
 
     class FileOpenException extends Exception {}

@@ -1,3 +1,9 @@
+<?php
+    // Open this visitor's session, so the header knows if they're logged in.
+    // This has to come before any HTML
+    session_start();
+?>
+
 <!DOCTYPE html>
 <html lang="en">
     <head>

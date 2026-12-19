@@ -1,4 +1,9 @@
 <?php
+    // Open this visitor's session, so the header knows if they're logged in
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
     // Finds which shop a Join or Apply page is for, and fills $shop with its details
     require_once __DIR__."/../dashboard/db.php";
 
