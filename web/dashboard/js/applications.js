@@ -107,6 +107,8 @@ function showDoneToast() {
         showToast("Application rejected");
     } else if (done === "already") {
         showToast("This person is already on your team");
+    } else if (done === "expired") {
+        showToast("Your form expired. Try again.");
     } else if (done === "error") {
         showToast("Something went wrong. Nothing was saved. Please try again.");
     }

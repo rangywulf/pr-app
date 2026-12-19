@@ -187,11 +187,12 @@ h3 {
 
 /* ---------- Toast ---------- */
 
-/* Short message that pops up in the bottom right corner */
+/* Short message that pops up in the bottom right corner, on top of the side panel */
 .toast {
     position: fixed;
     bottom: var(--space-md);
     right: var(--space-md);
+    z-index: 20;
     padding: var(--space-xs) var(--space-sm);
     background-color: var(--color-primary);
     color: var(--color-surface);

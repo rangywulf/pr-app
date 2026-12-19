@@ -182,11 +182,20 @@ function addInvitedRep(name, email) {
     return addRep(name, email, "invited", discountCode, prCode);
 }
 
+// Reads the secret token from the page, so the server knows the request came from the dashboard
+function getToken() {
+    const tag = document.querySelector('meta[name="csrf-token"]');
+    if (tag === null) {
+        return "";
+    }
+    return tag.content;
+}
+
 // Sends a post action (approve, reject, or add) to the server and returns its reply, like { ok: true }
 async function sendPostAction(details) {
     const response = await fetch("post-actions.php", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getToken() },
         body: JSON.stringify(details)
     });
     return await response.json();
@@ -196,7 +205,7 @@ async function sendPostAction(details) {
 async function sendRedeemAction(details) {
     const response = await fetch("redeem-actions.php", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getToken() },
         body: JSON.stringify(details)
     });
     return await response.json();
@@ -206,7 +215,7 @@ async function sendRedeemAction(details) {
 async function sendRepAction(details) {
     const response = await fetch("rep-actions.php", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getToken() },
         body: JSON.stringify(details)
     });
     return await response.json();

@@ -186,11 +186,19 @@ function setUpSort() {
     });
 }
 
-// Close button hides the side panel
+// The side panel closes with its X, or with a click anywhere outside of it
 function setUpPanelClose() {
+    const panel = document.getElementById("rep-panel");
     const closeButton = document.getElementById("panel-close");
     closeButton.addEventListener("click", function () {
-        const panel = document.getElementById("rep-panel");
+        panel.classList.remove("open");
+    });
+
+    document.addEventListener("click", function (event) {
+        // Clicks in the panel, in a popup, or on a rep's row don't close it
+        if (event.target.closest("#rep-panel, dialog, #reps-table-body tr:not(.empty-row)")) {
+            return;
+        }
         panel.classList.remove("open");
     });
 }

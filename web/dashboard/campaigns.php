@@ -667,6 +667,7 @@
                 <p class="form-error"><?= e(implode(" ", $errors)) ?></p>
             <?php endif; ?>
             <form method="post" action="campaigns.php?tab=promos" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"]) ?>">
                 <input type="hidden" name="action" value="save_promo">
                 <input type="hidden" name="id" value="<?= $editId ?>">
                 <div class="form-field">
@@ -718,6 +719,7 @@
                                 <img src="<?= e($graphic['file_path']) ?>" alt="Promo graphic" class="file-thumb" width="96" height="96">
                             </a>
                             <form method="post" action="campaigns.php?tab=promos" class="confirm-delete" data-title="Delete this graphic?" data-note="Reps won't be able to download it anymore.">
+                                <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"]) ?>">
                                 <input type="hidden" name="action" value="delete_graphic">
                                 <input type="hidden" name="id" value="<?= (int) $graphic['id'] ?>">
                                 <button type="submit" class="button-link button-secondary">Delete</button>
@@ -767,6 +769,7 @@
                                 <div class="campaign-actions">
                                     <a href="campaigns.php?tab=promos&amp;edit=<?= (int) $promo['id'] ?>" class="button-link button-secondary">Edit</a>
                                     <form method="post" action="campaigns.php?tab=promos" class="confirm-delete" data-title="Delete this promo?" data-note="Its graphics are deleted too. Posts tagged to it are kept.">
+                                        <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"]) ?>">
                                         <input type="hidden" name="action" value="delete_promo">
                                         <input type="hidden" name="id" value="<?= (int) $promo['id'] ?>">
                                         <button type="submit" class="button-link button-secondary">Delete</button>
@@ -788,6 +791,7 @@
                 <p class="form-error"><?= e(implode(" ", $errors)) ?></p>
             <?php endif; ?>
             <form method="post" action="campaigns.php?tab=products" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"]) ?>">
                 <input type="hidden" name="action" value="save_product">
                 <input type="hidden" name="id" value="<?= $editId ?>">
                 <div class="form-field">
@@ -873,6 +877,7 @@
                                 <div class="campaign-actions">
                                     <a href="campaigns.php?tab=products&amp;edit=<?= (int) $product['id'] ?>" class="button-link button-secondary">Edit</a>
                                     <form method="post" action="campaigns.php?tab=products" class="confirm-delete" data-title="Delete this product?" data-note="Reps won't see it anymore.">
+                                        <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"]) ?>">
                                         <input type="hidden" name="action" value="delete_product">
                                         <input type="hidden" name="id" value="<?= (int) $product['id'] ?>">
                                         <button type="submit" class="button-link button-secondary">Delete</button>

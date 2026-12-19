@@ -352,6 +352,7 @@
                         </div>
                         <div class="post-footer">
                             <form method="post" action="applications.php" class="post-actions application-form" data-name="<?= htmlspecialchars($application[0]) ?>" data-email="<?= htmlspecialchars($application[1]) ?>">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>">
                                 <input type="hidden" name="id" value="<?= (int) $application[15] ?>">
                                 <button type="submit" name="action" value="approved" class="button-link approve-button">Approve</button>
                                 <button type="submit" name="action" value="rejected" class="button-link button-secondary reject-button">Reject</button>
@@ -403,6 +404,7 @@
                                         <button type="button" class="button-link button-secondary copy-code" data-code="<?= htmlspecialchars($application[17]) ?>">Copy</button>
                                     <?php elseif ($application[16] === "expired"): ?>
                                         <form method="post" action="applications.php" class="application-form" data-name="<?= htmlspecialchars($application[0]) ?>" data-email="<?= htmlspecialchars($application[1]) ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>">
                                             <input type="hidden" name="id" value="<?= (int) $application[15] ?>">
                                             <span class="badge badge-paused">Expired</span>
                                             <button type="submit" name="action" value="new_code" class="button-link button-secondary">New code</button>

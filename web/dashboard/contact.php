@@ -28,6 +28,12 @@
         // is_string(): treat anything that isn't plain text (like an array) as blank
         $topic   = is_string($_POST['topic'] ?? null) ? trim($_POST['topic']) : "";
         $message = is_string($_POST['message'] ?? null) ? str_replace("\r\n", "\n", trim($_POST['message'])) : "";
+        $sentToken = is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : "";
+
+        // Nothing gets saved unless the form has the right token
+        if (!hash_equals($_SESSION["csrf_token"], $sentToken)) {
+            $errors[] = "Your form expired. Try again.";
+        }
 
         // Check them (checklist #3 and #5)
         if (!in_array($topic, $topics, true)) {
@@ -84,6 +90,7 @@
                 </div>
             <?php else: ?>
             <form method="post" action="contact.php">
+                <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"]) ?>">
                 <h2>Send us a message</h2>
 
                 <!-- Problems from the last try (form keeps what was typed) -->

@@ -85,6 +85,8 @@
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <!-- The secret token, for data-access.js to send with every change -->
+                <meta name="csrf-token" content="<?php echo htmlspecialchars($_SESSION["csrf_token"] ?? ""); ?>">
                 <title><?php echo htmlspecialchars($this->title); ?> | Shiver</title>
 
                 <!-- Google Fonts -->

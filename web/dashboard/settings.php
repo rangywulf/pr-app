@@ -84,6 +84,7 @@
 
     <!-- One form for every tab, so Save settings saves them all; field names match the database columns -->
     <form method="post" action="save-settings.php" id="settings-form" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"]) ?>">
 
         <!-- ==================== Shop tab ==================== -->
         <div class="settings-group" data-group="shop">
