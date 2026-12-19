@@ -1,13 +1,13 @@
 /* ==========================================================
    join.css
-   Shop Join page (shiver.app/join/<shop>)
+   Shop Join page (join.php?shop=<number>)
 
-   Purpose:  Styles for join.html. Uses brand variables only,
-             never typed color codes, so any shop's theme file
+   Purpose:  Styles for join.php. Uses brand variables only,
+             never typed color codes, so any shop's colors
              can reskin the page.
 
-   Depends on: brand.css, then shop-theme.css, then
-               shop-base.css (linked first). Page basics, buttons,
+   Depends on: brand.css, then shop-colors.php, then
+               shop-base.css (loaded first). Page basics, buttons,
                shop header, eyebrow, and footer live in shop-base.css.
 
    Fallbacks: var(--name, backup) uses the backup when a shop's
@@ -24,7 +24,7 @@
      4b. Tabs (What you get / How it works)
      5. Perks (cards, inside the first tab)
      6. How it works (numbered timeline, 4 steps, inside the second tab)
-     6b. Rep posts strip (photo grid)
+     6b. Rep posts strip (icon cards)
      7. Closing band (split: text left, button right)
      9. Phones (768px)
    ========================================================== */
@@ -112,7 +112,7 @@
     padding-bottom: var(--space-xl);
 }
 
-/* Sticker photo: fills the column, cropped to a tall rectangle */
+/* Shop's photo: fills the column, cropped to a tall rectangle */
 .hero-image {
     display: block;
     width: 100%;
@@ -120,6 +120,11 @@
     object-fit: cover;
     border: 1px solid var(--color-sand-dark);
     border-radius: 16px;
+}
+
+/* Shop's logo in the photo's spot: show all of it, not cropped */
+.hero-image.hero-logo {
+    object-fit: contain;
 }
 
 /* Owner's welcome: a note pinned over the photo's bottom-left corner */
@@ -135,6 +140,16 @@
     border-left: 3px solid var(--color-button, var(--color-primary));
     border-radius: 12px;
     background: var(--color-surface);
+}
+
+/* No photo or logo: the note sits in the column by itself */
+.hero-media.no-photo {
+    padding-bottom: 0;
+}
+
+.hero-media.no-photo .owner-welcome {
+    position: static;
+    margin: 0;
 }
 
 /* Welcome message */
@@ -279,8 +294,7 @@
     color: var(--color-accent-3, var(--color-accent-soft));
 }
 
-/* 4th step number: the shop's red (there are only 3 accents).
-   --color-accent-4 lets a shop pick its own 4th color later. */
+/* 4th step number: uses the button color if a shop has no 4th accent */
 .step-card:nth-child(4) .step-number {
     color: var(--color-accent-4, var(--color-button, var(--color-primary)));
 }
@@ -334,51 +348,67 @@
    6b. Rep posts strip
    ========================================================== */
 
-/* Hairline on top and the same spacing as the other sections */
+/* Same spacing as the other sections */
 .rep-posts {
     padding: 64px 0;
 }
 
-/* As many columns as fit (each at least 220px wide), so the
-   strip works with 3 posts, 4 posts, or however many the
-   Meta API sends later */
+/* Always 3 columns, so a shop with 1 or 2 posts
+   doesn't get giant cards */
 .post-strip {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: var(--space-md);
 }
 
-/* One post: photo with the handle underneath */
+/* One post: icon square with the handle underneath */
 .rep-post {
     margin: 0;
 }
 
-/* Square photo, cropped to fit, with rounded corners */
+/* Square with rounded corners and the platform icon in the middle */
 .post-image {
-    display: block;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     width: 100%;
     aspect-ratio: 1 / 1;
-    object-fit: cover;
+    box-sizing: border-box;
     border: 1px solid var(--color-sand-dark);
     border-radius: 12px;
+    background: var(--color-surface);
+    color: var(--color-accent-soft);
+    font-size: 64px;
     transition: transform 0.3s, filter 0.3s;
 }
 
-/* On hover: photo lifts slightly and gets a touch brighter */
+/* On hover: the square lifts slightly and gets a touch brighter */
 .rep-post:hover .post-image {
     transform: translateY(-4px);
     filter: brightness(1.08);
 }
 
-/* Handle under the photo, with the platform icon */
+/* Handle under the square, with the post's link below it */
 .rep-post figcaption {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
     margin-top: 12px;
     font-size: 14px;
     font-weight: var(--weight-semibold);
     color: color-mix(in srgb, var(--color-text, var(--color-primary)) 72%, transparent);
+    overflow-wrap: anywhere;
+}
+
+/* View post: the shop's accent color, darker on light pages so it's readable */
+.post-link {
+    color: light-dark(color-mix(in srgb, var(--color-accent-soft) 55%, black), var(--color-accent-soft));
+    text-decoration: none;
+}
+
+.post-link:hover {
+    text-decoration: underline;
 }
 
 /* ==========================================================

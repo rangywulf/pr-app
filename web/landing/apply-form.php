@@ -1,9 +1,14 @@
+<?php
+    // Finds the shop from the link, or shows a message if the shop isn't real
+    require __DIR__."/../shared/shop-info.php";
+    $shopName = htmlspecialchars($shop["shop_name"]);
+?>
 <!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Apply to the Hippie Goth Stickers PR Team</title>
+        <title>Apply to the <?php echo $shopName; ?> PR Team</title>
         <!-- Google Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,9 +19,9 @@
         <!-- Bootstrap Icons -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 
-        <!-- Site styles -->
+        <!-- Basic sizes and spacing first, then this shop's colors, then the page styles -->
         <link href="css/brand.css" rel="stylesheet" />
-        <link href="css/shop-theme.css" rel="stylesheet" />
+        <?php require __DIR__."/../shared/shop-colors.php"; ?>
         <link href="css/shop-base.css" rel="stylesheet" />
         <link href="css/apply.css" rel="stylesheet" />
 
@@ -29,9 +34,11 @@
             <section class="apply-section">
                 <div class="container apply-card">
                     <p class="eyebrow">PR team application</p>
-                    <h1>Apply to join the Hippie Goth Stickers PR team</h1>
-                    <p class="apply-subtitle">Share the stickers you love and earn rewards for every post</p>
+                    <h1>Apply to join the <?php echo $shopName; ?> PR team</h1>
+                    <p class="apply-subtitle">Share the products you love and earn rewards for every post</p>
                     <form action="apply.php" method="post">
+                        <!-- Which shop this application is for. apply.php checks it again before saving -->
+                        <input type="hidden" name="shop" value="<?php echo (int) $shopId; ?>">
                         <div class="form-field">
                             <label for="name">Name</label>
                             <input type="text" id="name" name="name" required>
@@ -82,7 +89,7 @@
                             <textarea id="shop_list" name="shop_list" rows="3" placeholder="List the shops you PR for"></textarea>
                         </div>
                         <fieldset class="radio-group">
-                            <legend>Have you bought from Hippie Goth Stickers before?</legend>
+                            <legend>Have you bought from <?php echo $shopName; ?> before?</legend>
                             <div class="radio-options">
                                 <label>
                                     <input type="radio" name="bought_before" value="yes" required>
@@ -113,7 +120,7 @@
                             <input type="text" id="referral" name="referral">
                         </div>
                         <div class="form-field">
-                            <label for="why">Why do you want to rep for Hippie Goth Stickers?</label>
+                            <label for="why">Why do you want to rep for <?php echo $shopName; ?>?</label>
                             <textarea id="why" name="why" rows="4" maxlength="500" required></textarea>
                         </div>
                         <button type="submit">Apply</button>

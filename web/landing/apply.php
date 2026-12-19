@@ -14,7 +14,9 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
     header("X-Frame-Options: DENY");
     header("Referrer-Policy: same-origin");
 
-    require_once __DIR__."/../dashboard/db.php";
+    // Finds the shop from the form, or shows a message and stops if the shop isn't real
+    require __DIR__."/../shared/shop-info.php";
+    $shopName = htmlspecialchars($shop["shop_name"]);
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
     // Clean one form field: handle a missing field, remove tabs/newlines, trim spaces
@@ -104,13 +106,12 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
     $otherShopsValue = ($otherShops === "yes") ? 1: 0;
     $boughtBeforeValue = ($boughtBefore === "yes") ? 1 : 0;
 
-    // Which shop this form belongs to (Hippie goth stickers)
-    $shopId = 6;
     $errorMessage = "";
     
     if (count($errors) === 0) {
         try {
             // Save the application as a new row (the id and submitted_at fill in on their own)
+            // $shopId was already checked in shop-info.php
             $query = "INSERT INTO applications
                 (shop_id, name, email, instagram, tiktok, youtube, facebook, threads,
                 other_shops, shop_list, bought_before, source, referral_code_used, why_join, status)
@@ -130,13 +131,12 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
         $errorMessage = implode(" ", $errors);
     }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Application received | Hippie Goth Stickers</title>
+        <title>Application received | <?php echo $shopName; ?></title>
         <!-- Google Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,9 +147,9 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
         <!-- Bootstrap Icons -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 
-        <!-- Site styles -->
+        <!-- Basic sizes and spacing first, then this shop's colors, then the page styles -->
         <link href="css/brand.css" rel="stylesheet" />
-        <link href="css/shop-theme.css" rel="stylesheet" />
+        <?php require __DIR__."/../shared/shop-colors.php"; ?>
         <link href="css/shop-base.css" rel="stylesheet" />
         <link href="css/apply.css" rel="stylesheet" />
     </head>
@@ -162,7 +162,7 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
                         <h1>Something went wrong</h1>
                         <p><?php echo htmlspecialchars($errorMessage); ?></p>
                         <!-- Go back to the form --> 
-                        <a class="back-link" href="apply-form.php" onclick="history.back(); return false;">
+                        <a class="back-link" href="apply-form.php?shop=<?php echo (int) $shopId; ?>" onclick="history.back(); return false;">
                             <i class="bi bi-arrow-left"></i>Back to the form 
                         </a>                    
                     <?php } else { ?>
@@ -170,7 +170,7 @@ error_reporting(E_ALL); // report every kind of error, even small warnings
                         <h1>Thanks, <?php echo htmlspecialchars($name); ?>! 🖤</h1>
                         <p>We'll read your application and get back to you soon.</p>
                         <p>Keep an eye on <?php echo htmlspecialchars($email); ?>.</p>
-                        <a class="back-link" href="join.php"><i class="bi bi-arrow-left"></i>Back to Hippie Goth Stickers</a>
+                        <a class="back-link" href="join.php?shop=<?php echo (int) $shopId; ?>"><i class="bi bi-arrow-left"></i>Back to <?php echo $shopName; ?></a>
                     <?php } ?>
                 </div>
             </section>

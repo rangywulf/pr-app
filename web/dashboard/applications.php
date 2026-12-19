@@ -313,6 +313,10 @@
         $status = "pending";
     }
 
+    // This shop's application link. portal_url ends in /portal, and the Join page is next door in /landing
+    $mailConfig = require __DIR__."/../shared/mail-config.php";
+    $applicationLink = dirname($mailConfig['portal_url'])."/landing/join.php?shop=".(int) $shopId;
+
     // Read this shop's applications from the database, in the same column order as the old text file
     // The last two are for the Invite column: how the invite is going, and the code
     $query = "SELECT applications.name, applications.email,
@@ -366,6 +370,16 @@
             <h1>Applications</h1>
         </div>
     </header>
+
+    <!-- The link owners send to people who want to apply -->
+    <section class="panel post-footer toolbar">
+        <div>
+            <h2 class="panel-section-title">Application link</h2>
+            <span class="code"><?= htmlspecialchars($applicationLink) ?></span>
+            <p class="panel-stat-label">Send this to people who want to be a rep.</p>
+        </div>
+        <button type="button" class="button-link button-secondary copy-code" data-code="<?= htmlspecialchars($applicationLink) ?>">Copy</button>
+    </section>
 
     <!-- Filter tabs: each one reloads the page with its status in the address bar -->
     <div class="tabs">

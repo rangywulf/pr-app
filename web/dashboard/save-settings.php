@@ -239,7 +239,7 @@ foreach ($rewardsInput as $row) {
 }
 
 
-// ============ 3. Check the logo (only check here; it's moved after saving) ============
+// ============ 3. Check the logo and photo (only check here; they're moved after saving) ============
 
 $logo = $_FILES['logo'] ?? null;
 $hasNewLogo = false;
@@ -264,17 +264,51 @@ if ($logo === null || $logo['error'] === UPLOAD_ERR_NO_FILE) {
     }
 }
 
+// The big photo on the Join page
+$photo = $_FILES['join_photo'] ?? null;
+$hasNewPhoto = false;
+
+if ($photo === null || $photo['error'] === UPLOAD_ERR_NO_FILE) {
+    // No new photo chosen: keep the current one
+} else if ($photo['error'] === UPLOAD_ERR_INI_SIZE) {
+    // Bigger than the server allows
+    $photoError = "Image too large. Photo cannot be larger than 5MB.";
+} else if ($photo['error'] !== UPLOAD_ERR_OK) {
+    $photoError = "Upload failed";
+} else {
+    $allowedPhotoTypes = ["image/png", "image/jpeg"];
+    $maxPhotoSize = 5 * 1024 * 1024;
+    // Is it really a PNG or JPG? (don't trust the browser's type)
+    $photoInfo = getimagesize($photo['tmp_name']);
+    $photoType = $photoInfo ? $photoInfo['mime'] : "";
+    if (!in_array($photoType, $allowedPhotoTypes, true)) {
+        $photoError = "Incorrect file type. Please upload a .png or .jpg image.";
+    } else if ($photo['size'] > $maxPhotoSize) {
+        $photoError = "Image too large. Photo cannot be larger than 5MB.";
+    } else {
+        $hasNewPhoto = true;
+        $photoExtension = ($photoType === "image/png") ? ".png" : ".jpg";
+    }
+}
+
 
 // ============ 4. Any problems? Save nothing and go back (checklist #9) ============
 
-if (count($errors) > 0 || isset($logoError)) {
-    if (isset($logoError)) {
-        $_SESSION['logo_error'] = $logoError;
-    }
+$imageProblems = [];                     // which pictures need fixing
+if (isset($logoError)) {
+    $_SESSION['logo_error'] = $logoError;
+    $imageProblems[] = "logo";
+}
+if (isset($photoError)) {
+    $_SESSION['photo_error'] = $photoError;
+    $imageProblems[] = "photo";
+}
+
+if (count($errors) > 0 || count($imageProblems) > 0) {
     $_SESSION['toast'] = count($errors) > 0
         ? "Not saved: ".implode(" ", $errors)
-        : "Not saved: please fix the logo.";
-    header("Location: settings.php".(isset($logoError) ? "#branding" : ""));
+        : "Not saved: please fix the ".implode(" and ", $imageProblems).".";
+    header("Location: settings.php".(count($imageProblems) > 0 ? "#branding" : ""));
     exit;
 }
 
@@ -373,17 +407,19 @@ try {
     exit;
 }
 
-$message = "Settings saved.";
 
+// ============ 6. Move the new logo and photo (only after the database save worked) ============
 
-// ============ 6. Move the new logo (only after the database save worked) ============
+$uploaded = [];                          // pictures that were saved
+$notUploaded = [];                       // pictures that couldn't be saved
+
+// Build the folder path; create it if it doesn't exist yet
+$uploadFolder = __DIR__."/uploads/shop-".$shopId;
+if (($hasNewLogo || $hasNewPhoto) && !is_dir($uploadFolder)) {
+    mkdir($uploadFolder, 0755, true);
+}
 
 if ($hasNewLogo) {
-    // Build the folder path; create it if it doesn't exist yet
-    $uploadFolder = __DIR__."/uploads/shop-".$shopId;
-    if (!is_dir($uploadFolder)) {
-        mkdir($uploadFolder, 0755, true);
-    }
     // Give it a safe name chosen by the app (never the owner's filename)
     $safeName = "logo-".date("Ymd-His").$extension;
 
@@ -398,10 +434,41 @@ if ($hasNewLogo) {
         $stmt = $db->prepare("UPDATE shops SET logo_path = ? WHERE id = ?");
         $stmt->bind_param("si", $logoPath, $shopId);
         $stmt->execute();
-        $message = "Settings saved and logo uploaded!";
+        $uploaded[] = "logo";
     } else {
-        $message = "Settings saved, but the logo couldn't be uploaded.";
+        $notUploaded[] = "logo";
     }
+}
+
+if ($hasNewPhoto) {
+    // Give it a safe name chosen by the app (never the owner's filename)
+    $photoName = "join-photo-".date("Ymd-His").$photoExtension;
+
+    if (move_uploaded_file($photo['tmp_name'], $uploadFolder."/".$photoName)) {
+        // Remember where the photo lives, for the Join page
+        $photoPath = "uploads/shop-".$shopId."/".$photoName;
+        $stmt = $db->prepare("UPDATE shops SET join_photo_path = ? WHERE id = ?");
+        $stmt->bind_param("si", $photoPath, $shopId);
+        $stmt->execute();
+
+        // Delete the old photo, so each shop keeps only one
+        foreach (glob($uploadFolder."/join-photo-*") as $oldPhoto) {
+            if (basename($oldPhoto) !== $photoName) {
+                unlink($oldPhoto);
+            }
+        }
+        $uploaded[] = "photo";
+    } else {
+        $notUploaded[] = "photo";
+    }
+}
+
+// Pick the message that fits what happened
+$message = "Settings saved.";
+if (count($notUploaded) > 0) {
+    $message = "Settings saved, but the ".implode(" and ", $notUploaded)." couldn't be uploaded.";
+} else if (count($uploaded) > 0) {
+    $message = "Settings saved and ".implode(" and ", $uploaded)." uploaded!";
 }
 
 // Success shows as a toast on Settings
