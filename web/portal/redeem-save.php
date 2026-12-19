@@ -44,10 +44,10 @@
                 $db->begin_transaction();
 
                 // Lock this rep's row, so two requests at once can't spend the same points
-                $stmt = $db->prepare("SELECT id FROM reps WHERE id = ? FOR UPDATE");
+                $stmt = $db->prepare("SELECT status FROM reps WHERE id = ? FOR UPDATE");
                 $stmt->bind_param("i", $repId);
                 $stmt->execute();
-                $stmt->get_result();
+                $repStatus = $stmt->get_result()->fetch_assoc()["status"] ?? "";
 
                 // The reward must be active and belong to this rep's shop
                 $stmt = $db->prepare("SELECT point_cost FROM rewards WHERE id = ? AND shop_id = ? AND is_active = 1");
@@ -55,7 +55,10 @@
                 $stmt->execute();
                 $reward = $stmt->get_result()->fetch_assoc();
 
-                if (!$reward) {
+                if (!in_array($repStatus, ["active", "paused"], true)) {
+                    // Paused reps can still use their points, but inactive ones can't
+                    $errors["form"] = "You can't request rewards at this shop. Contact the shop for help.";
+                } elseif (!$reward) {
                     $errors["form"] = "That reward isn't available anymore. Pick another one.";
                 } else {
                     // The cost comes from the database, never from the form
