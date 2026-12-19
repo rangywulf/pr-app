@@ -50,6 +50,9 @@ function fillPanelHeader(rep) {
     
     // Bonus points are only for Active reps
     document.getElementById("give-bonus").classList.toggle("hidden", rep.status !== "active");
+
+    // A new invite code is only for Invited reps
+    document.getElementById("send-new-code").classList.toggle("hidden", rep.status !== "invited");
 }
 
 // Side panel: one icon per social account, or "No social accounts yet"
@@ -213,11 +216,19 @@ function setUpAddRepModal() {
 function setUpAddRepForm() {
     const form = document.getElementById("add-rep-form");
     const modal = document.getElementById("add-rep-modal");
+    const saveButton = document.getElementById("save-new-rep");
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const name = document.getElementById("new-rep-name").value.trim();
         const email = document.getElementById("new-rep-email").value.trim();
+
+        // Stop a second click while the email is sending
+        saveButton.disabled = true;
+        saveButton.textContent = "Working...";
         const reply = await addRepFromOwner(name, email);
+        saveButton.disabled = false;
+        saveButton.textContent = "Save rep";
+
         if (reply.ok === false) {
             // Keep the popup open so the owner can fix it
             showToast(reply.error);
@@ -226,7 +237,76 @@ function setUpAddRepForm() {
         modal.close();
         fillRepCount();
         updateTable();
-        showToast("Rep added");
+        showInvitePopup(reply.invite);
+    });
+}
+
+// Fills in the invite popup and opens it (textContent shows names as plain text, so they can't run as code)
+function showInvitePopup(invite) {
+    const hasCode = invite.code !== null;
+    const title = document.getElementById("invite-title");
+    const text = document.getElementById("invite-text");
+    const emailText = document.getElementById("invite-email-text");
+
+    // The code and its Copy button only show when there is a code
+    document.getElementById("invite-code-box").classList.toggle("hidden", !hasCode);
+    document.getElementById("invite-code").textContent = hasCode ? invite.code : "";
+
+    if (hasCode) {
+        title.textContent = `Invite code for ${invite.name}`;
+        text.textContent = `Works until ${invite.expiresOn}.`;
+    } else {
+        title.textContent = `${invite.name} is on the team!`;
+        text.textContent = "They already have a Shiver account, so they can log in with the password they use now.";
+    }
+
+    // Red words if the email didn't send
+    emailText.classList.toggle("form-error", !invite.sent);
+    if (invite.sent) {
+        emailText.textContent = `We emailed them at ${invite.email}.`;
+    } else {
+        emailText.textContent = `We couldn't send the email to ${invite.email}. Please let them know yourself.`;
+    }
+
+    document.getElementById("invite-modal").showModal();
+}
+
+// Invite popup: Copy and Done buttons
+function setUpInvitePopup() {
+    const copyButton = document.getElementById("copy-invite-code");
+    copyButton.addEventListener("click", async function () {
+        try {
+            await navigator.clipboard.writeText(document.getElementById("invite-code").textContent);
+            copyButton.textContent = "Copied!";
+        } catch (error) {
+            copyButton.textContent = "Couldn't copy";
+        }
+        // Change the button back after 2 seconds
+        setTimeout(function () {
+            copyButton.textContent = "Copy";
+        }, 2000);
+    });
+    document.getElementById("invite-done").addEventListener("click", function () {
+        document.getElementById("invite-modal").close();
+    });
+}
+
+// Send new code button in the side panel: emails a new code, then shows it in the invite popup
+function setUpNewCode() {
+    const button = document.getElementById("send-new-code");
+    button.addEventListener("click", async function () {
+        // Stop a second click while the email is sending
+        button.disabled = true;
+        button.textContent = "Working...";
+        const reply = await sendNewInviteCode(currentRep.id);
+        button.disabled = false;
+        button.textContent = "Send new code";
+
+        if (reply.ok === false) {
+            showToast(reply.error);
+            return;
+        }
+        showInvitePopup(reply.invite);
     });
 }
 
@@ -312,6 +392,8 @@ setUpSort();
 setUpPanelClose();
 setUpAddRepModal();
 setUpAddRepForm();
+setUpInvitePopup();
+setUpNewCode();
 setUpStatusSelect();
 setUpRemoveRep();
 setUpBonusPoints();

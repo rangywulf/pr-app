@@ -151,6 +151,10 @@
                     <option value="inactive">Inactive</option>
                 </select>
             </div>
+
+            <!-- Emails a new invite code (only shows for Invited reps) -->
+            <button type="button" class="button-link button-secondary hidden" id="send-new-code">Send new code</button>
+
             <div class="panel-codes">
                 <div>
                     <p class="panel-stat-label">Discount code</p>
@@ -209,9 +213,23 @@
                 </div>
                 <div class="modal-actions">
                     <button type="button" id="cancel-add-rep" class="button-link button-secondary">Cancel</button>
-                    <button type="submit" class="button-link">Save rep</button>
+                    <button type="submit" class="button-link" id="save-new-rep">Save rep</button>
                 </div>
             </form>
+        </dialog>
+
+        <!-- Invite popup after Add rep or Send new code (the words are filled in by reps.js) -->
+        <dialog id="invite-modal" class="modal">
+            <h2 id="invite-title"></h2>
+            <div class="panel-card post-footer" id="invite-code-box">
+                <span class="code panel-stat-value" id="invite-code"></span>
+                <button type="button" class="button-link button-secondary" id="copy-invite-code">Copy</button>
+            </div>
+            <p id="invite-text"></p>
+            <p id="invite-email-text"></p>
+            <div class="modal-actions">
+                <button type="button" id="invite-done" class="button-link">Done</button>
+            </div>
         </dialog>
         
         <!-- Bonus points popup (the title is filled in by reps.js) -->

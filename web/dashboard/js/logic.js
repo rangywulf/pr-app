@@ -251,16 +251,21 @@ function getDayLabels() {
     return labels;
 }
 
-// Owner adds a rep by hand: saved as invited, with codes made by the server; returns the server's reply
+// Owner adds a rep by hand: the server makes their codes, picks their status
+// (invited, or active if they already have a password), and emails them; returns the server's reply
 async function addRepFromOwner(name, email) {
     const reply = await sendRepAction({ action: "add", name: name, email: email });
     if (reply.ok === false) {
         return reply;
     }
-    addRep(name, email, "invited", reply.discountCode, reply.prCode, reply.repId);
+    addRep(name, email, reply.status, reply.discountCode, reply.prCode, reply.repId);
     return reply;
 }
 
+// Emails an invited rep a new invite code; returns the server's reply
+async function sendNewInviteCode(repId) {
+    return await sendRepAction({ action: "new_code", repId: repId });
+}
 
 // Changes a rep's status (active, paused, inactive); returns the server's reply
 async function changeRepStatus(repId, newStatus) {

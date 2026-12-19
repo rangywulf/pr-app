@@ -100,7 +100,7 @@
         border-top: none;
     }
 
-    /* Center the points table, with its title and note */
+    /* Center the points table and its title */
     .points .container {
         text-align: center;
     }
@@ -259,13 +259,8 @@
                         <td>Refer a friend who gets approved</td>
                         <td><?php echo (int) $shop["referral_bonus_points"]; ?> points</td>
                     </tr>
-                    <tr>
-                        <td>Get featured by the shop</td>
-                        <td>15 points</td>
-                    </tr>
                 </tbody>
             </table>
-            <p class="points-note">Sample values. Each shop sets its own</p>
         </div>
     </section>
 

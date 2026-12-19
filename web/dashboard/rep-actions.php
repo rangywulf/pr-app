@@ -1,6 +1,6 @@
 <?php
-    // Handles Add rep, Change status, and Remove rep requests from reps.js (always replies in JSON, never a web page)
-    // Later: Bonus points will live here too
+    // Handles Add rep, Send new code, Change status, Bonus points, and Remove rep requests from reps.js
+    // (always replies in JSON, never a web page)
 
     // Hide error details from visitors; log them instead (security checklist #8)
     ini_set('display_errors', 0);
@@ -8,6 +8,7 @@
 
     require_once __DIR__."/db.php";
     require_once __DIR__."/current-shop.php";
+    require_once __DIR__."/../shared/invite-codes.php";
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
     // Tell the browser the reply is JSON
@@ -33,6 +34,9 @@
     $action = textOf($input["action"] ?? null);
     $reply = array("ok" => true);
 
+    // Who to email once everything is saved (stays null when there's no email to send)
+    $personToEmail = null;
+
     try {
         $db->begin_transaction();
 
@@ -48,62 +52,72 @@
             }
 
             // 2. Find their user account by email, or create one (same as Approve)
-            $stmt = $db->prepare("SELECT id FROM users WHERE email = ?");
+            $stmt = $db->prepare("SELECT id, password_hash FROM users WHERE email = ?");
             $stmt->bind_param('s', $email);
             $stmt->execute();
             $user = $stmt->get_result()->fetch_assoc();
             if ($user !== null) {
-                // Already has an account (reps for another shop), so reuse it
+                // Already has an account (maybe from another shop), so reuse it
                 $userId = $user['id'];
+
+                // Stop if they're already on this shop's team
+                $stmt = $db->prepare("SELECT id FROM reps WHERE user_id = ? AND shop_id = ?");
+                $stmt->bind_param('ii', $userId, $shopId);
+                $stmt->execute();
+                if ($stmt->get_result()->fetch_assoc() !== null) {
+                    throw new Exception("This person is already on your team");
+                }
             } else {
-                // New person: account with no password yet (invite flow)
-                $stmt = $db->prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, 'not-set-yet', 'rep')");
+                // New person: create an account with no password yet
+                $stmt = $db->prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, NULL, 'rep')");
                 $stmt->bind_param('ss', $name, $email);
                 $stmt->execute();
                 $userId = $db->insert_id;
             }
 
-            // 3. Stop if they're already on this shop's team
-            $stmt = $db->prepare("SELECT id FROM reps WHERE user_id = ? AND shop_id = ?");
-            $stmt->bind_param('ii', $userId, $shopId);
-            $stmt->execute();
-            if ($stmt->get_result()->fetch_assoc() !== null) {
-                throw new Exception("This person is already on your team");
+            // 3. No password yet: give them an invite code. Has a password: they can log in right away
+            $invite = null;
+            $repStatus = "active";
+            if ($user === null || !hasPassword($user['password_hash'])) {
+                $invite = giveInviteCode($db, $userId);
+                $repStatus = "invited";
             }
 
-            // 4. Codes: first name + last initial, like BENG10 (same rule as Approve)
-            $nameParts = explode(" ", $name);
-            $first = $nameParts[0];
-            $lastInitial = "";
-            if (count($nameParts) > 1) {
-                $lastInitial = substr(end($nameParts), 0, 1);
-            }
-            $codeBase = strtoupper(preg_replace("/[^A-Za-z]/", "", $first.$lastInitial));
-            if ($codeBase === "") {
-                throw new Exception("The name needs letters to make the rep's codes");
-            }
+            // 4. Codes like BENG10. If this shop already has that one, it uses more of the last name
+            $codeBase = makeCodeBase($db, $shopId, $name);
             $prCode = $codeBase."10";
             $discountCode = $codeBase."30";
             $referralCode = $codeBase."REF";
 
-            // 5. Stop with a clear message if another rep already has these codes
-            $stmt = $db->prepare("SELECT id FROM reps WHERE pr_code = ? OR discount_code = ? OR referral_code = ?");
-            $stmt->bind_param('sss', $prCode, $discountCode, $referralCode);
-            $stmt->execute();
-            if ($stmt->get_result()->fetch_assoc() !== null) {
-                throw new Exception("Another rep already has the code ".$prCode);
-            }
-
-            // 6. Create the rep for this shop, starting as invited (checklist #6)
+            // 5. Create the rep for this shop (checklist #6)
             $stmt = $db->prepare("INSERT INTO reps (user_id, shop_id, pr_code, discount_code, referral_code, status)
-                VALUES (?, ?, ?, ?, ?, 'invited')");
-            $stmt->bind_param('iisss', $userId, $shopId, $prCode, $discountCode, $referralCode);
+                VALUES (?, ?, ?, ?, ?, ?)");
+            $stmt->bind_param('iissss', $userId, $shopId, $prCode, $discountCode, $referralCode, $repStatus);
             $stmt->execute();
 
-            // Send back the new id and codes, so the page matches the database
+            // Send back the new id, codes, and status, so the page matches the database
             $reply["repId"] = $db->insert_id;
             $reply["prCode"] = $prCode;
             $reply["discountCode"] = $discountCode;
+            $reply["status"] = $repStatus;
+            $personToEmail = array("name" => $name, "email" => $email, "invite" => $invite);
+        } elseif ($action === "new_code") {
+            // Send new code: only for this shop's invited reps who don't have a password yet
+            $repId = (int) ($input["repId"] ?? 0);
+            $stmt = $db->prepare("SELECT users.id, users.name, users.email, users.password_hash
+                FROM reps JOIN users ON reps.user_id = users.id
+                WHERE reps.id = ? AND reps.shop_id = ? AND reps.status = 'invited'");
+            $stmt->bind_param('ii', $repId, $shopId);
+            $stmt->execute();
+            $user = $stmt->get_result()->fetch_assoc();
+            if ($user === null) {
+                throw new Exception("This rep doesn't need a code");
+            }
+            if (hasPassword($user['password_hash'])) {
+                throw new Exception("This rep already has a password. Change their status to Active.");
+            }
+            $invite = giveInviteCode($db, $user['id']);
+            $personToEmail = array("name" => $user['name'], "email" => $user['email'], "invite" => $invite);
         } elseif ($action === "status") {
             // Change a rep's status (checklist #5: only these 3 are allowed)
             $repId = (int) ($input["repId"] ?? 0);
@@ -205,16 +219,23 @@
         }
 
         $db->commit();
-        echo json_encode($reply);
     } catch (mysqli_sql_exception $e) {
         // Database problem: undo everything, log the details, send a plain message
         $db->rollback();
         error_log("rep-actions.php: ".$e->getMessage());
         http_response_code(400);
         echo json_encode(array("ok" => false, "error" => "Something went wrong. Nothing was changed."));
+        exit;
     } catch (Exception $e) {
         // One of our own checks failed: undo everything, send its message
         $db->rollback();
         http_response_code(400);
         echo json_encode(array("ok" => false, "error" => $e->getMessage()));
+        exit;
     }
+
+    // Only send the email after everything is saved. The popup shows what comes back
+    if ($personToEmail !== null) {
+        $reply["invite"] = emailNewRep($db, $shopId, $personToEmail["name"], $personToEmail["email"], $personToEmail["invite"]);
+    }
+    echo json_encode($reply);

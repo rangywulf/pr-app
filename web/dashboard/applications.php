@@ -2,7 +2,7 @@
     require_once __DIR__."/page.php";
     require_once __DIR__."/db.php";
     require_once __DIR__."/current-shop.php";
-    require_once __DIR__."/../shared/welcome-email.php";
+    require_once __DIR__."/../shared/invite-codes.php";
 
     // The session remembers what to show in the popup after the page reloads
     if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -43,113 +43,6 @@
             return $handle;
         }
         return "#";
-    }
-
-    // True when a real password is saved (real ones are scrambled and start with $)
-    function hasPassword($passwordHash) {
-        return substr($passwordHash ?? "", 0, 1) === '$';
-    }
-
-    // Makes a random code like K7QM-4XPR (no 0, O, 1, I, or L, since they look alike)
-    function makeInviteCode() {
-        $characters = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-        $code = "";
-        for ($i = 0; $i < 8; $i++) {
-            if ($i === 4) {
-                $code .= "-";
-            }
-            $code .= $characters[random_int(0, strlen($characters) - 1)];
-        }
-        return $code;
-    }
-
-    // Saves a new 7-day invite code for a user, and returns the code and its end date
-    function giveInviteCode($db, $userId) {
-        // Pick another code in the very rare case that someone already has this one
-        do {
-            $code = makeInviteCode();
-            $stmt = $db->prepare("SELECT id FROM users WHERE invite_code = ?");
-            $stmt->bind_param('s', $code);
-            $stmt->execute();
-        } while ($stmt->get_result()->fetch_assoc() !== null);
-
-        // MySQL sets the date, because set-password.php checks it with MySQL's clock
-        $stmt = $db->prepare("UPDATE users
-            SET password_hash = NULL, invite_code = ?, invite_expires_at = DATE_ADD(NOW(), INTERVAL 7 DAY)
-            WHERE id = ?");
-        $stmt->bind_param('si', $code, $userId);
-        $stmt->execute();
-
-        $stmt = $db->prepare("SELECT DATE_FORMAT(invite_expires_at, '%M %e, %Y') AS expires_on FROM users WHERE id = ?");
-        $stmt->bind_param('i', $userId);
-        $stmt->execute();
-        $row = $stmt->get_result()->fetch_assoc();
-        return array("code" => $code, "expiresOn" => $row['expires_on']);
-    }
-
-    // Finds the start of a rep's codes that nobody else in this shop has
-    // Ben Green: BENG, then BENGR, then BENGRE...
-    function makeCodeBase($db, $shopId, $name) {
-        $nameParts = explode(" ", trim($name));
-        $first = strtoupper(preg_replace("/[^A-Za-z]/", "", $nameParts[0]));
-        $last = "";
-        if (count($nameParts) > 1) {
-            $last = strtoupper(preg_replace("/[^A-Za-z]/", "", end($nameParts)));
-        }
-        if ($first.$last === "") {
-            $first = "REP";
-        }
-
-        // Every choice to try, shortest first
-        $choices = array();
-        if ($last === "") {
-            $choices[] = $first;
-        }
-        for ($length = 1; $length <= strlen($last); $length++) {
-            $choices[] = $first.substr($last, 0, $length);
-        }
-        // If the whole name is taken too, add a letter to the end
-        foreach (range("A", "Z") as $letter) {
-            $choices[] = $first.$last.$letter;
-        }
-
-        foreach ($choices as $choice) {
-            $prCode = $choice."10";
-            $discountCode = $choice."30";
-            $referralCode = $choice."REF";
-            $stmt = $db->prepare("SELECT id FROM reps
-                WHERE shop_id = ? AND (pr_code = ? OR discount_code = ? OR referral_code = ?)");
-            $stmt->bind_param('isss', $shopId, $prCode, $discountCode, $referralCode);
-            $stmt->execute();
-            if ($stmt->get_result()->fetch_assoc() === null) {
-                return $choice;
-            }
-        }
-        throw new Exception("No free rep code for this name");
-    }
-
-    // Sends the welcome email, and saves what the popup should show after the reload
-    function emailAndRemember($db, $shopId, $name, $email, $invite) {
-        // The shop's name, and the owner's email for replies
-        $stmt = $db->prepare("SELECT shops.shop_name, users.email
-            FROM shops JOIN users ON shops.owner_user_id = users.id
-            WHERE shops.id = ?");
-        $stmt->bind_param('i', $shopId);
-        $stmt->execute();
-        $shop = $stmt->get_result()->fetch_assoc();
-
-        // $invite is null when the rep already has a password
-        $code = $invite['code'] ?? null;
-        $expiresOn = $invite['expiresOn'] ?? null;
-        $sent = sendWelcomeEmail($name, $email, $shop['shop_name'], $shop['email'], $code, $expiresOn);
-
-        $_SESSION['invite_popup'] = array(
-            "name" => $name,
-            "email" => $email,
-            "code" => $code,
-            "expiresOn" => $expiresOn,
-            "sent" => $sent
-        );
     }
 
     // Approve, Reject, or New code was clicked
@@ -258,9 +151,32 @@
                     }
                 }
 
-                // f. Mark the application approved and link it to the new rep
-                $stmt = $db->prepare("UPDATE applications SET status = 'approved', reviewed_at = NOW(), rep_id = ? WHERE id = ?");
-                $stmt->bind_param('ii', $repId, $id);
+                // f. If they used a referral code, find the Active rep in this shop it belongs to
+                $stmt = $db->prepare("SELECT reps.id, shops.referral_bonus_points
+                    FROM applications
+                    JOIN reps ON reps.shop_id = applications.shop_id
+                        AND reps.referral_code = TRIM(applications.referral_code_used)
+                    JOIN shops ON shops.id = applications.shop_id
+                    WHERE applications.id = ? AND reps.status = 'active' AND reps.id <> ?");
+                $stmt->bind_param('ii', $id, $repId);
+                $stmt->execute();
+                $referrer = $stmt->get_result()->fetch_assoc();
+                $referrerId = $referrer['id'] ?? null;
+
+                // g. Give that rep the referral bonus from Settings (nothing to add if it's set to 0)
+                if ($referrer !== null && (int) $referrer['referral_bonus_points'] > 0) {
+                    $bonusPoints = (int) $referrer['referral_bonus_points'];
+                    $bonusReason = "Referral bonus: ".mb_substr($app['name'], 0, 100);
+                    $stmt = $db->prepare("INSERT INTO point_transactions (rep_id, post_id, amount, reason)
+                        VALUES (?, NULL, ?, ?)");
+                    $stmt->bind_param('iis', $referrerId, $bonusPoints, $bonusReason);
+                    $stmt->execute();
+                }
+
+                // h. Mark the application approved, and link it to the new rep and whoever referred them
+                $stmt = $db->prepare("UPDATE applications SET status = 'approved', reviewed_at = NOW(),
+                    rep_id = ?, referred_by_rep_id = ? WHERE id = ?");
+                $stmt->bind_param('iii', $repId, $referrerId, $id);
                 $stmt->execute();
 
                 $db->commit();
@@ -269,9 +185,9 @@
                 $action = $problem;
             }
 
-            // Only send the email after everything is saved
+            // Only send the email after everything is saved, and remember what the popup should show
             if ($action === "approved") {
-                emailAndRemember($db, $shopId, $app['name'], $app['email'], $invite);
+                $_SESSION['invite_popup'] = emailNewRep($db, $shopId, $app['name'], $app['email'], $invite);
             }
         } elseif ($action === "new_code") {
             // New code: only for this shop's approved reps who don't have a password yet
@@ -288,7 +204,7 @@
                     throw new Exception("This rep doesn't need a code");
                 }
                 $invite = giveInviteCode($db, $user['id']);
-                emailAndRemember($db, $shopId, $user['name'], $user['email'], $invite);
+                $_SESSION['invite_popup'] = emailNewRep($db, $shopId, $user['name'], $user['email'], $invite);
             } catch (Exception $e) {
                 $action = "error";
             }
